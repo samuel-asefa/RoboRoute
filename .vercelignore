@@ -1,7 +1,6 @@
 assets
 tests
 tools
-src
 *.md
 package.json
 .DS_Store

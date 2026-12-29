@@ -6,10 +6,6 @@
   "outputDirectory": ".",
   "cleanUrls": true,
   "trailingSlash": true,
-  "redirects": [
-    { "source": "/src", "destination": "/app/", "permanent": true },
-    { "source": "/src/:path*", "destination": "/app/", "permanent": true }
-  ],
   "headers": [
     {
       "source": "/(.*)",
