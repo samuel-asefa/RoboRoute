@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- seo -->
+  <title>RoboRoute: VEX Auton Planner with 3D Simulation</title>
+  <meta name="description" content="Free VEX V5 autonomous planner. Draw a route on a 3D field, simulate your robot, check time and collisions, and export LemLib, EZ-Template or JAR-Template code.">
+  <link rel="canonical" href="https://roboroute.vercel.app/">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="author" content="Samuel Asefa">
+  <meta name="theme-color" content="#eef0f2">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="RoboRoute">
+  <meta property="og:title" content="RoboRoute: VEX Auton Planner with 3D Simulation">
+  <meta property="og:description" content="Free VEX V5 autonomous planner. Draw a route on a 3D field, simulate your robot, check time and collisions, and export LemLib, EZ-Template or JAR-Template code.">
+  <meta property="og:url" content="https://roboroute.vercel.app/">
+  <meta property="og:image" content="https://roboroute.vercel.app/app/img/og/home.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A robot driving its route on a 3D VEX Override field">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" href="app/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="app/img/icon-192.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://roboroute.vercel.app/#site","name":"RoboRoute","url":"https://roboroute.vercel.app/","inLanguage":"en","publisher":{"@id":"https://roboroute.vercel.app/#author"}},{"@type":"WebApplication","@id":"https://roboroute.vercel.app/#app","name":"RoboRoute","url":"https://roboroute.vercel.app/app/","softwareVersion":"4.0.0","dateModified":"2026-12-29","description":"Autonomous route planner for the VEX V5 Robotics Competition with a 3D field, drivetrain simulation and code export.","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript and WebGL","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"USD"},"author":{"@id":"https://roboroute.vercel.app/#author"},"image":"https://roboroute.vercel.app/app/img/og/home.jpg","screenshot":"https://roboroute.vercel.app/app/img/og/app.jpg","sameAs":"https://github.com/samuel-asefa/RoboRoute","featureList":["3D VEX V5 field","Drivetrain simulation","Collision and time checks","Override score and autonomous win point tracker","LemLib code export","EZ-Template code export","JAR-Template code export","Odometry log comparison","Share links","Offline use"]},{"@type":"Person","@id":"https://roboroute.vercel.app/#author","name":"Samuel Asefa","url":"https://github.com/samuel-asefa"},{"@type":"FAQPage","@id":"https://roboroute.vercel.app/#questions","mainEntity":[{"@type":"Question","name":"Is RoboRoute free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every part of it is free, and there are no ads."}},{"@type":"Question","name":"Which VEX libraries does it export to?","acceptedAnswer":{"@type":"Answer","text":"LemLib and EZ-Template for PROS, and JAR-Template for VEXcode. You can also download the path as a CSV file for your own code."}},{"@type":"Question","name":"Do I need an account?","acceptedAnswer":{"@type":"Answer","text":"No. Your routes stay in your browser. Export a file to back them up or move them to another computer."}},{"@type":"Question","name":"How close is the simulation to a real robot?","acceptedAnswer":{"@type":"Answer","text":"It models motor torque, gearing, weight, tire grip and your PID gains. It cannot know about a worn wheel, a low battery or a bump from another robot. Copy your real gains into the Robot tab first, then test on the field and compare with a run log."}},{"@type":"Question","name":"Does it know the scoring rules for older games?","acceptedAnswer":{"@type":"Answer","text":"Points and the win point tracker cover Override. Older fields still get time, wall and collision checks."}},{"@type":"Question","name":"I have routes from the old RoboRoute. Do they still work?","acceptedAnswer":{"@type":"Answer","text":"Yes. Import the file you exported and it opens as a new route, drawings included."}},{"@type":"Question","name":"Which units and directions does it use?","acceptedAnswer":{"@type":"Answer","text":"Inches, with zero at the center of the field. Zero degrees points away from the audience and clockwise is positive, the same as LemLib."}}]}]}</script>
+  <!-- /seo -->
+  <link rel="preload" href="app/fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="app/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="modulepreload" href="app/vendor/three.min.js">
+  <link rel="stylesheet" href="app/css/home.css">
+  <script type="module" src="app/js/home.js"></script>
+</head>
+<body>
+  <header class="nav">
+    <a class="logo" href="./" aria-label="RoboRoute home"><svg viewBox="0 0 137 173" aria-hidden="true"><path fill="currentColor" d="M0 0H75A62 62 0 0 1 89.5 122.3L137 173H90L22 104L0 123V55H67L43 79L59 89.7A32 32 0 1 0 75 30H0Z"/></svg>RoboRoute</a>
+    <nav aria-label="Main"><a href="#how">How it works</a><a href="#robot">Your robot</a><a href="#fields">Fields</a><a href="guide/">Guide</a><a href="#questions">Questions</a></nav>
+    <a class="btn" href="app/">Open RoboRoute</a>
+  </header>
+
+  <main>
+    <div class="run">
+      <div class="stage" aria-hidden="true"><canvas id="field"></canvas></div>
+      <div class="panels">
+        <section class="panel hero" data-scene="hero">
+          <div>
+            <h1>Plan your VEX auton in 3D</h1>
+            <p>Draw the route, watch your robot drive it, and copy the code. Free, in your browser.</p>
+            <a class="btn big" href="app/">Open RoboRoute</a>
+          </div>
+        </section>
+        <section class="panel" data-scene="draw" id="how">
+          <div>
+            <h2>Click the field to drive there</h2>
+            <p>Each click adds a step. Drag as you click to choose the heading. Add curves, turns, swings and mechanisms, then move any point and the whole route updates.</p>
+          </div>
+        </section>
+        <section class="panel" data-scene="watch">
+          <div>
+            <h2>It drives like your robot</h2>
+            <p>The simulation uses your motors, gearing, wheels, weight and PID gains, and runs the same motion algorithms as LemLib. So it overshoots, slows for turns and settles, and the time it shows includes all of that.</p>
+          </div>
+        </section>
+        <section class="panel" data-scene="check">
+          <div>
+            <h2>Find the crash before the match does</h2>
+            <p>Here one point has moved six inches. RoboRoute marks where the robot would hit and tells you which step to fix.</p>
+            <div class="issue" id="issue"></div>
+          </div>
+        </section>
+        <section class="panel" data-scene="score">
+          <div>
+            <h2>Count the points as you plan</h2>
+            <p>For Override, it adds up pin halves and toggles, and tracks the autonomous win point tasks from the game manual.</p>
+            <div class="score" id="score"></div>
+          </div>
+        </section>
+        <section class="panel code" data-scene="code">
+          <div>
+            <h2>Copy it into your project</h2>
+            <p>Code for <a href="lemlib/">LemLib</a> and <a href="ez-template/">EZ-Template</a> on PROS, or <a href="jar-template/">JAR-Template</a> on VEXcode. It changes while you edit.</p>
+            <pre id="code" tabindex="0" aria-label="Example LemLib code"></pre>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="robot" id="robot" data-side="red">
+      <div class="number" id="number" aria-hidden="true">1234A</div>
+      <canvas id="bot" aria-label="3D model of your robot. Drag to turn it."></canvas>
+      <form class="rig" onsubmit="return false">
+        <h2>Put your number on it</h2>
+        <label class="team">Team number<input id="team" maxlength="8" value="1234A" autocomplete="off" spellcheck="false"></label>
+        <fieldset><legend>Alliance</legend><div class="seg" data-key="side"><button type="button" data-v="red">Red</button><button type="button" data-v="blue">Blue</button></div></fieldset>
+        <fieldset><legend>Motors</legend><div class="seg" data-key="motors"><button type="button" data-v="4">4</button><button type="button" data-v="6">6</button><button type="button" data-v="8">8</button></div></fieldset>
+        <fieldset><legend>Wheels</legend><div class="seg" data-key="wheel"><button type="button" data-v="2.75">2.75 in</button><button type="button" data-v="3.25">3.25 in</button><button type="button" data-v="4">4 in</button></div></fieldset>
+        <label class="range">Length <output id="lenOut"></output><input id="len" type="range" min="10" max="18" step="0.5" value="15"></label>
+        <p class="stat"><b id="speed"></b> top speed, and <b id="tile"></b> to cross two tiles</p>
+        <a class="btn" id="take" href="app/">Use this robot</a>
+      </form>
+    </section>
+
+    <section class="fields" id="fields">
+      <h2>This season’s field, and the last three</h2>
+      <p>Every field has match and skills layouts with the starting objects in place. You can also use a picture of your own practice field.</p>
+      <ul>
+        <li><a href="app/#field=override-match"><img src="app/img/maps/vex-override-field-match.webp" width="1200" height="1200" alt="VEX Override match field from above" loading="lazy"><b>Override</b><span>2026 to 2027</span></a><a class="map-link" href="override/">Override coordinates</a></li>
+        <li><a href="app/#field=push-back-match"><img src="app/img/fields/push-back-matches.jpg" width="420" height="420" alt="VEX Push Back match field from above" loading="lazy"><b>Push Back</b><span>2025 to 2026</span></a><a class="map-link" href="push-back/">Push Back coordinates</a></li>
+        <li><a href="app/#field=high-stakes-match"><img src="app/img/fields/high-stakes-matches.jpg" width="420" height="420" alt="VEX High Stakes match field from above" loading="lazy"><b>High Stakes</b><span>2024 to 2025</span></a><a class="map-link" href="high-stakes/">High Stakes coordinates</a></li>
+        <li><a href="app/#field=over-under-match"><img src="app/img/fields/over-under-matches.jpg" width="420" height="420" alt="VEX Over Under match field from above" loading="lazy"><b>Over Under</b><span>2023 to 2024</span></a><a class="map-link" href="over-under/">Over Under coordinates</a></li>
+      </ul>
+    </section>
+
+    <section class="after">
+      <figure><canvas id="drift" width="1200" height="900" role="img" aria-label="Planned route in green and a sample odometry log in orange, drifting apart along the wall"></canvas><figcaption><i class="g"></i>Plan <i class="o"></i>Sample log</figcaption></figure>
+      <div>
+        <h2>Lay the real run over the plan</h2>
+        <p>Print your odometry during a test run and load it into RoboRoute. You see where the robot left the path, how far, and at what second, so you know which motion to tune.</p>
+      </div>
+    </section>
+
+    <section class="team-work">
+      <h2>For the whole team</h2>
+      <dl>
+        <div><dt>Send a link</dt><dd>The link holds the whole route. Whoever opens it gets their own copy to edit.</dd></div>
+        <div><dt>Check your partner</dt><dd>Play two routes on the same field and see if the robots meet.</dd></div>
+        <div><dt>Print a notebook page</dt><dd>A top view, every step, times and notes, ready to print for your engineering notebook.</dd></div>
+        <div><dt>Plan in the pits</dt><dd>After your first visit it opens without internet, on a laptop or a phone.</dd></div>
+      </dl>
+    </section>
+
+    <section class="faq" id="questions">
+      <h2>Questions teams ask</h2>
+      <div>
+        <details><summary>Is RoboRoute free?</summary><p>Yes. Every part of it is free, and there are no ads.</p></details>
+        <details><summary>Which VEX libraries does it export to?</summary><p>LemLib and EZ-Template for PROS, and JAR-Template for VEXcode. You can also download the path as a CSV file for your own code.</p></details>
+        <details><summary>Do I need an account?</summary><p>No. Your routes stay in your browser. Export a file to back them up or move them to another computer.</p></details>
+        <details><summary>How close is the simulation to a real robot?</summary><p>It models motor torque, gearing, weight, tire grip and your PID gains. It cannot know about a worn wheel, a low battery or a bump from another robot. Copy your real gains into the Robot tab first, then test on the field and compare with a run log.</p></details>
+        <details><summary>Does it know the scoring rules for older games?</summary><p>Points and the win point tracker cover Override. Older fields still get time, wall and collision checks.</p></details>
+        <details><summary>I have routes from the old RoboRoute. Do they still work?</summary><p>Yes. Import the file you exported and it opens as a new route, drawings included.</p></details>
+        <details><summary>Which units and directions does it use?</summary><p>Inches, with zero at the center of the field. Zero degrees points away from the audience and clockwise is positive, the same as LemLib.</p></details>
+      </div>
+    </section>
+
+    <section class="last">
+      <h2>Place your robot and start driving</h2>
+      <a class="btn big" href="app/">Open RoboRoute</a>
+    </section>
+  </main>
+
+  <footer>
+  <!-- foot -->
+  <div class="foot-links"><nav aria-label="RoboRoute"><h2>RoboRoute</h2><ul><li><a href="app/">Open the planner</a></li><li><a href="guide/">How to plan an auton</a></li><li><a href="#questions">Questions</a></li><li><a href="https://github.com/samuel-asefa/RoboRoute/releases">What’s new</a></li></ul></nav><nav aria-label="Code for"><h2>Code for</h2><ul><li><a href="lemlib/">LemLib</a></li><li><a href="ez-template/">EZ-Template</a></li><li><a href="jar-template/">JAR-Template</a></li></ul></nav><nav aria-label="Fields"><h2>Fields</h2><ul><li><a href="override/">Override</a></li><li><a href="push-back/">Push Back</a></li><li><a href="high-stakes/">High Stakes</a></li><li><a href="over-under/">Over Under</a></li></ul></nav></div>
+    <p>RoboRoute 4.0.0 by <a href="https://github.com/samuel-asefa">Samuel Asefa</a>. <a href="https://github.com/samuel-asefa/RoboRoute">Source on GitHub</a>. Not affiliated with VEX Robotics or the REC Foundation.</p>
+  <!-- /foot -->
+  </footer>
+</body>
+</html>

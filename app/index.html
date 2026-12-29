@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- seo -->
+  <title>VEX Autonomous Route Planner App | RoboRoute</title>
+  <meta name="description" content="Plan a VEX V5 autonomous or skills route on a 3D field, watch your robot drive it, count points, fix collisions and copy the code. Runs in your browser, free.">
+  <link rel="canonical" href="https://roboroute.vercel.app/app/">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="author" content="Samuel Asefa">
+  <meta name="theme-color" content="#eef0f2">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="RoboRoute">
+  <meta property="og:title" content="VEX Autonomous Route Planner App | RoboRoute">
+  <meta property="og:description" content="Plan a VEX V5 autonomous or skills route on a 3D field, watch your robot drive it, count points, fix collisions and copy the code. Runs in your browser, free.">
+  <meta property="og:url" content="https://roboroute.vercel.app/app/">
+  <meta property="og:image" content="https://roboroute.vercel.app/app/img/og/app.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The RoboRoute planner with a route on the Override field">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.ico" sizes="48x48">
+  <link rel="icon" href="../app/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../app/img/icon-192.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://roboroute.vercel.app/#site","name":"RoboRoute","url":"https://roboroute.vercel.app/","inLanguage":"en","publisher":{"@id":"https://roboroute.vercel.app/#author"}},{"@type":"WebApplication","@id":"https://roboroute.vercel.app/#app","name":"RoboRoute","url":"https://roboroute.vercel.app/app/","softwareVersion":"4.0.0","dateModified":"2026-12-29","description":"Autonomous route planner for the VEX V5 Robotics Competition with a 3D field, drivetrain simulation and code export.","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript and WebGL","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"USD"},"author":{"@id":"https://roboroute.vercel.app/#author"},"image":"https://roboroute.vercel.app/app/img/og/home.jpg","screenshot":"https://roboroute.vercel.app/app/img/og/app.jpg","sameAs":"https://github.com/samuel-asefa/RoboRoute","featureList":["3D VEX V5 field","Drivetrain simulation","Collision and time checks","Override score and autonomous win point tracker","LemLib code export","EZ-Template code export","JAR-Template code export","Odometry log comparison","Share links","Offline use"]},{"@type":"Person","@id":"https://roboroute.vercel.app/#author","name":"Samuel Asefa","url":"https://github.com/samuel-asefa"}]}</script>
+  <!-- /seo -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="modulepreload" href="vendor/three.min.js">
+  <link rel="stylesheet" href="css/app.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <div id="shell">
+    <h1 class="sr">RoboRoute, a VEX autonomous route planner</h1>
+    <main id="stage" aria-label="Field">
+      <canvas id="view" aria-label="3D field with your route. Every edit can also be made from the step list and panels."></canvas>
+      <div id="tag" hidden></div>
+    </main>
+    <header id="top"></header>
+    <aside id="left" class="panel" aria-label="Route"></aside>
+    <div id="dock" role="toolbar" aria-label="Tools" aria-orientation="vertical"></div>
+    <aside id="right" class="panel" aria-label="Details"></aside>
+    <aside id="code" class="panel" aria-label="Code"></aside>
+    <section id="intro" hidden></section>
+    <footer id="time" aria-label="Playback"></footer>
+    <nav id="sheets" aria-label="Panels"></nav>
+  </div>
+  <div id="nogl" hidden>
+    <h1>RoboRoute needs WebGL</h1>
+    <p>Your browser has 3D graphics turned off. Turn on hardware acceleration in its settings, or open this page in a current version of Chrome, Edge, Safari or Firefox.</p>
+  </div>
+  <div id="toasts" aria-live="polite"></div>
+  <div id="tooltip" role="tooltip" hidden></div>
+  <noscript>
+    <h1>RoboRoute, a route planner for VEX V5 autonomous</h1>
+    <p>The planner needs JavaScript and WebGL. You can still read <a href="../guide/">how to plan an auton</a> and look up <a href="../override/">Override field coordinates</a>.</p>
+  </noscript>
+</body>
+</html>
