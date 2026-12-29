@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>VEX Push Back Field Coordinates &amp; Auton Planner</title>
+  <meta name="description" content="Long goal, center goal, loader and block coordinates for VEX V5 Push Back 2025–26, for match and skills fields, with a free 3D route planner and code export.">
+  <link rel="canonical" href="https://roboroute.vercel.app/push-back/">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="author" content="Samuel Asefa">
+  <meta name="theme-color" content="#eef0f2">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="RoboRoute">
+  <meta property="og:title" content="VEX Push Back Field Coordinates &amp; Auton Planner">
+  <meta property="og:description" content="Long goal, center goal, loader and block coordinates for VEX V5 Push Back 2025–26, for match and skills fields, with a free 3D route planner and code export.">
+  <meta property="og:url" content="https://roboroute.vercel.app/push-back/">
+  <meta property="og:image" content="https://roboroute.vercel.app/app/img/og/push-back.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="VEX Push Back field seen from above">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.ico" sizes="48x48">
+  <link rel="icon" href="../app/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../app/img/icon-192.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"VEX Push Back field coordinates","description":"Long goal, center goal, loader and block coordinates for VEX V5 Push Back 2025–26, for match and skills fields, with a free 3D route planner and code export.","url":"https://roboroute.vercel.app/push-back/","mainEntityOfPage":"https://roboroute.vercel.app/push-back/","image":"https://roboroute.vercel.app/app/img/og/push-back.jpg","datePublished":"2026-12-29","dateModified":"2026-12-29","inLanguage":"en","author":{"@id":"https://roboroute.vercel.app/#author"},"publisher":{"@id":"https://roboroute.vercel.app/#author"},"isPartOf":{"@id":"https://roboroute.vercel.app/#site"},"about":{"@id":"https://roboroute.vercel.app/#app"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"RoboRoute","item":"https://roboroute.vercel.app/"},{"@type":"ListItem","position":2,"name":"Push Back","item":"https://roboroute.vercel.app/push-back/"}]},{"@type":"Person","@id":"https://roboroute.vercel.app/#author","name":"Samuel Asefa","url":"https://github.com/samuel-asefa"},{"@type":"WebSite","@id":"https://roboroute.vercel.app/#site","name":"RoboRoute","url":"https://roboroute.vercel.app/","inLanguage":"en","publisher":{"@id":"https://roboroute.vercel.app/#author"}},{"@type":"WebApplication","@id":"https://roboroute.vercel.app/#app","name":"RoboRoute","url":"https://roboroute.vercel.app/app/","softwareVersion":"4.0.0","dateModified":"2026-12-29","description":"Autonomous route planner for the VEX V5 Robotics Competition with a 3D field, drivetrain simulation and code export.","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript and WebGL","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"USD"},"author":{"@id":"https://roboroute.vercel.app/#author"},"image":"https://roboroute.vercel.app/app/img/og/home.jpg","screenshot":"https://roboroute.vercel.app/app/img/og/app.jpg","sameAs":"https://github.com/samuel-asefa/RoboRoute","featureList":["3D VEX V5 field","Drivetrain simulation","Collision and time checks","Override score and autonomous win point tracker","LemLib code export","EZ-Template code export","JAR-Template code export","Odometry log comparison","Share links","Offline use"]}]}</script>
+  <link rel="preload" href="../app/fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../app/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../app/css/home.css">
+  <link rel="stylesheet" href="../app/css/page.css">
+  <script type="module" src="../app/js/map.js"></script>
+</head>
+<body class="doc">
+  <a class="skip" href="#main">Skip to the page</a>
+  <header class="nav">
+    <a class="logo" href="../" aria-label="RoboRoute home"><svg viewBox="0 0 137 173" aria-hidden="true"><path fill="currentColor" d="M0 0H75A62 62 0 0 1 89.5 122.3L137 173H90L22 104L0 123V55H67L43 79L59 89.7A32 32 0 1 0 75 30H0Z"/></svg>RoboRoute</a>
+    <nav aria-label="Main"><a href="../guide/">Guide</a><a href="../override/">Override</a><a href="../lemlib/">LemLib</a><a href="../ez-template/">EZ-Template</a><a href="../jar-template/">JAR-Template</a></nav>
+    <a class="btn" href="../app/">Open RoboRoute</a>
+  </header>
+  <main id="main">
+    <div class="lead">
+      <div>
+        <h1>VEX Push Back field coordinates</h1>
+        <p>Goals, loaders, park zones and every starting block on the <span class="nb">2025–26</span> field, in inches. Useful for practice, for old code, and for learning odometry on a field you may still have.</p>
+        <a class="btn big" href="../app/#field=push-back-match">Plan a Push Back route</a>
+      </div>
+      <img src="../app/img/lead/push-back.webp" width="1200" height="860" alt="3D model of the Push Back match field" fetchpriority="high">
+    </div>
+    <section class="spot" id="match">
+      <div class="spot-map">
+        <figure class="map" data-map>
+          <div class="map-box"><img src="../app/img/maps/vex-push-back-field-match.webp" width="1200" height="1200" alt="VEX Push Back match field from above, with numbered goals and field parts" loading="lazy" decoding="async">
+          <svg viewBox="-72 -72 144 144" aria-hidden="true"><g data-i="1" class="orange" transform="translate(0.0 -47.2)"><circle r="3.5"/><text y="1.4">1</text></g><g data-i="2" class="orange" transform="translate(0.0 47.2)"><circle r="3.5"/><text y="1.4">2</text></g><g data-i="3" class="orange" transform="translate(0.0 0.0)"><circle r="3.5"/><text y="1.4">3</text></g><g data-i="4" class="red" transform="translate(-67.6 -46.8)"><circle r="3.5"/><text y="1.4">4</text></g><g data-i="5" class="red" transform="translate(-67.6 46.8)"><circle r="3.5"/><text y="1.4">5</text></g><g data-i="6" class="blue" transform="translate(67.6 -46.8)"><circle r="3.5"/><text y="1.4">6</text></g><g data-i="7" class="blue" transform="translate(67.6 46.8)"><circle r="3.5"/><text y="1.4">7</text></g><g data-i="8" class="red" transform="translate(-68.0 0.0)"><circle r="3.5"/><text y="1.4">8</text></g><g data-i="9" class="blue" transform="translate(68.0 0.0)"><circle r="3.5"/><text y="1.4">9</text></g></svg></div>
+          <figcaption><span>Move over the field to read a position. Click to copy it.</span><output></output></figcaption>
+        </figure>
+      </div>
+      <div class="spot-data">
+        <h2>Match field positions</h2>
+        <div class="scroll"><table class="coords"><thead><tr><th scope="col">No.</th><th scope="col">Part</th><th scope="col">X</th><th scope="col">Y</th><th scope="col">Note</th></tr></thead><tbody><tr data-i="1"><td><span class="dot">1</span></td><th scope="row">Top long goal</th><td>0</td><td>47.2</td><td>Center of the goal</td></tr><tr data-i="2"><td><span class="dot">2</span></td><th scope="row">Bottom long goal</th><td>0</td><td>−47.2</td><td>Center of the goal</td></tr><tr data-i="3"><td><span class="dot">3</span></td><th scope="row">Center goals</th><td>0</td><td>0</td><td>Two goals that cross</td></tr><tr data-i="4"><td><span class="dot">4</span></td><th scope="row">Red loader, top</th><td>−67.6</td><td>46.8</td><td></td></tr><tr data-i="5"><td><span class="dot">5</span></td><th scope="row">Red loader, bottom</th><td>−67.6</td><td>−46.8</td><td></td></tr><tr data-i="6"><td><span class="dot">6</span></td><th scope="row">Blue loader, top</th><td>67.6</td><td>46.8</td><td></td></tr><tr data-i="7"><td><span class="dot">7</span></td><th scope="row">Blue loader, bottom</th><td>67.6</td><td>−46.8</td><td></td></tr><tr data-i="8"><td><span class="dot">8</span></td><th scope="row">Red park zone</th><td>−70.3</td><td>0</td><td>Middle of the wall edge</td></tr><tr data-i="9"><td><span class="dot">9</span></td><th scope="row">Blue park zone</th><td>70.3</td><td>0</td><td>Middle of the wall edge</td></tr></tbody></table></div>
+        <details><summary>Where the match objects start</summary><div class="scroll"><table class="coords"><thead><tr><th scope="col">Objects</th><th scope="col">X</th><th scope="col">Y</th></tr></thead><tbody><tr><th scope="row">Blue block</th><td>−48.6</td><td>68.6</td></tr><tr><th scope="row">Blue block</th><td>−45.4</td><td>68.6</td></tr><tr><th scope="row">Red block</th><td>45.4</td><td>68.6</td></tr><tr><th scope="row">Red block</th><td>48.6</td><td>68.6</td></tr><tr><th scope="row">Blue block</th><td>−48.6</td><td>−68.6</td></tr><tr><th scope="row">Blue block</th><td>−45.4</td><td>−68.6</td></tr><tr><th scope="row">Red block</th><td>45.4</td><td>−68.6</td></tr><tr><th scope="row">Red block</th><td>48.6</td><td>−68.6</td></tr><tr><th scope="row">Blue block</th><td>0</td><td>39.7</td></tr><tr><th scope="row">Red block</th><td>0</td><td>36.5</td></tr><tr><th scope="row">Blue block</th><td>0</td><td>33.2</td></tr><tr><th scope="row">Red block</th><td>0</td><td>30</td></tr><tr><th scope="row">Blue block</th><td>0</td><td>26.8</td></tr><tr><th scope="row">Red block</th><td>0</td><td>23.5</td></tr><tr><th scope="row">Blue block</th><td>0</td><td>−23.5</td></tr><tr><th scope="row">Red block</th><td>0</td><td>−26.8</td></tr><tr><th scope="row">Blue block</th><td>0</td><td>−30</td></tr><tr><th scope="row">Red block</th><td>0</td><td>−33.2</td></tr><tr><th scope="row">Blue block</th><td>0</td><td>−36.5</td></tr><tr><th scope="row">Red block</th><td>0</td><td>−39.7</td></tr><tr><th scope="row">Blue block</th><td>−56.2</td><td>4.8</td></tr><tr><th scope="row">Red block</th><td>56.2</td><td>4.8</td></tr><tr><th scope="row">Blue block</th><td>−56.2</td><td>1.6</td></tr><tr><th scope="row">Red block</th><td>56.2</td><td>1.6</td></tr><tr><th scope="row">Blue block</th><td>−56.2</td><td>−1.6</td></tr><tr><th scope="row">Red block</th><td>56.2</td><td>−1.6</td></tr><tr><th scope="row">Blue block</th><td>−56.2</td><td>−4.8</td></tr><tr><th scope="row">Red block</th><td>56.2</td><td>−4.8</td></tr><tr><th scope="row">Red block</th><td>−4.9</td><td>47.2</td></tr><tr><th scope="row">Red block</th><td>−1.7</td><td>47.2</td></tr><tr><th scope="row">Blue block</th><td>1.7</td><td>47.2</td></tr><tr><th scope="row">Blue block</th><td>4.9</td><td>47.2</td></tr><tr><th scope="row">Red block</th><td>−4.9</td><td>−47.2</td></tr><tr><th scope="row">Red block</th><td>−1.7</td><td>−47.2</td></tr><tr><th scope="row">Blue block</th><td>1.7</td><td>−47.2</td></tr><tr><th scope="row">Blue block</th><td>4.9</td><td>−47.2</td></tr></tbody></table></div></details>
+        <p><a href="../app/#field=push-back-match">Plan a match route on this field</a></p>
+      </div>
+    </section>
+    <section class="text">
+      <h2>Lining up with a loader or a long goal</h2>
+      <p>The loaders and the long goals sit on almost the same line, at y 46.8 and y 47.2. A robot that stops at y 47 facing the wall can empty the loader, then back straight up into the long goal without turning. The goal is 47 inches long, so its ends are at about x −23.5 and x 23.5.</p>
+      <p>The center goals cross at the middle of the field at 45°. Approach them along a diagonal, so the robot is square to the goal when it arrives.</p>
+      <p>RoboRoute has a short Push Back example that curves to the center blocks and lines up on a loader. It checks time, walls and goals on this field, but does not count points.</p>
+    </section>
+    <section class="spot" id="skills">
+      <div class="spot-map">
+        <figure class="map" data-map>
+          <div class="map-box"><img src="../app/img/maps/vex-push-back-field-skills.webp" width="1200" height="1200" alt="VEX Push Back skills field from above, with numbered goals and field parts" loading="lazy" decoding="async">
+          <svg viewBox="-72 -72 144 144" aria-hidden="true"><g data-i="1" class="orange" transform="translate(0.0 -47.2)"><circle r="3.5"/><text y="1.4">1</text></g><g data-i="2" class="orange" transform="translate(0.0 47.2)"><circle r="3.5"/><text y="1.4">2</text></g><g data-i="3" class="orange" transform="translate(0.0 0.0)"><circle r="3.5"/><text y="1.4">3</text></g><g data-i="4" class="red" transform="translate(-67.6 -46.8)"><circle r="3.5"/><text y="1.4">4</text></g><g data-i="5" class="red" transform="translate(-67.6 46.8)"><circle r="3.5"/><text y="1.4">5</text></g><g data-i="6" class="blue" transform="translate(67.6 -46.8)"><circle r="3.5"/><text y="1.4">6</text></g><g data-i="7" class="blue" transform="translate(67.6 46.8)"><circle r="3.5"/><text y="1.4">7</text></g><g data-i="8" class="red" transform="translate(-68.0 0.0)"><circle r="3.5"/><text y="1.4">8</text></g><g data-i="9" class="blue" transform="translate(68.0 0.0)"><circle r="3.5"/><text y="1.4">9</text></g></svg></div>
+          <figcaption><span>Move over the field to read a position. Click to copy it.</span><output></output></figcaption>
+        </figure>
+      </div>
+      <div class="spot-data">
+        <h2>Skills field positions</h2>
+        <p>The numbered parts are in the same places as on the <a href="#match">match field</a>. Only the starting objects change:</p>
+        <div class="tall"><div class="scroll"><table class="coords"><thead><tr><th scope="col">Objects</th><th scope="col">X</th><th scope="col">Y</th></tr></thead><tbody><tr><th scope="row">Blue block</th><td>−25.3</td><td>−22</td></tr><tr><th scope="row">Red block</th><td>−22</td><td>−22</td></tr><tr><th scope="row">Red block</th><td>−25.3</td><td>−25.3</td></tr><tr><th scope="row">Blue block</th><td>−22</td><td>−25.3</td></tr><tr><th scope="row">Blue block</th><td>−1.7</td><td>−45.6</td></tr><tr><th scope="row">Red block</th><td>−1.7</td><td>−48.9</td></tr><tr><th scope="row">Blue block</th><td>−25.3</td><td>25.3</td></tr><tr><th scope="row">Red block</th><td>−22</td><td>25.3</td></tr><tr><th scope="row">Red block</th><td>−25.3</td><td>22</td></tr><tr><th scope="row">Blue block</th><td>−22</td><td>22</td></tr><tr><th scope="row">Blue block</th><td>−1.7</td><td>48.9</td></tr><tr><th scope="row">Red block</th><td>−1.7</td><td>45.6</td></tr><tr><th scope="row">Blue block</th><td>22</td><td>−22</td></tr><tr><th scope="row">Red block</th><td>25.3</td><td>−22</td></tr><tr><th scope="row">Red block</th><td>22</td><td>−25.3</td></tr><tr><th scope="row">Blue block</th><td>25.3</td><td>−25.3</td></tr><tr><th scope="row">Red block</th><td>1.7</td><td>−45.6</td></tr><tr><th scope="row">Blue block</th><td>1.7</td><td>−48.9</td></tr><tr><th scope="row">Blue block</th><td>22</td><td>25.3</td></tr><tr><th scope="row">Red block</th><td>25.3</td><td>25.3</td></tr><tr><th scope="row">Red block</th><td>22</td><td>22</td></tr><tr><th scope="row">Blue block</th><td>25.3</td><td>22</td></tr><tr><th scope="row">Red block</th><td>1.7</td><td>48.9</td></tr><tr><th scope="row">Blue block</th><td>1.7</td><td>45.6</td></tr><tr><th scope="row">Blue block</th><td>−68.5</td><td>3.3</td></tr><tr><th scope="row">Red block</th><td>68.5</td><td>3.3</td></tr><tr><th scope="row">Blue block</th><td>−65.2</td><td>3.3</td></tr><tr><th scope="row">Red block</th><td>65.2</td><td>3.3</td></tr><tr><th scope="row">Blue block</th><td>−68.5</td><td>0</td></tr><tr><th scope="row">Red block</th><td>68.5</td><td>0</td></tr><tr><th scope="row">Blue block</th><td>−65.2</td><td>0</td></tr><tr><th scope="row">Red block</th><td>65.2</td><td>0</td></tr><tr><th scope="row">Blue block</th><td>−68.5</td><td>−3.3</td></tr><tr><th scope="row">Red block</th><td>68.5</td><td>−3.3</td></tr><tr><th scope="row">Blue block</th><td>−65.2</td><td>−3.3</td></tr><tr><th scope="row">Red block</th><td>65.2</td><td>−3.3</td></tr></tbody></table></div></div>
+        <p><a href="../app/#field=push-back-skills">Plan a skills route on this field</a></p>
+      </div>
+    </section>
+    <section class="text">
+      <h2>How to read these numbers</h2>
+      <p>Positions are in inches from the center of the field. X grows to the right and Y grows away from the audience, with the red alliance on the left. A heading of 0° points along positive Y, and clockwise is positive. LemLib, EZ-Template and JAR-Template odometry can all use this setup.</p>
+      <p>The wall-to-wall width is 140.5 inches, so the walls are 70.25 inches from the center. The numbers were read from RoboRoute’s field drawings and rounded to a tenth of an inch. Real fields are never that exact, so measure the parts your route touches when you get to an event.</p>
+    </section>
+    <section class="text next">
+      <h2>Other fields</h2>
+      <ul class="cards"><li><a href="../override/"><img src="../app/img/fields/override-matches.jpg" width="420" height="420" alt="" loading="lazy"><b>Override</b><span>2026–27</span></a></li><li><a href="../high-stakes/"><img src="../app/img/fields/high-stakes-matches.jpg" width="420" height="420" alt="" loading="lazy"><b>High Stakes</b><span>2024–25</span></a></li><li><a href="../over-under/"><img src="../app/img/fields/over-under-matches.jpg" width="420" height="420" alt="" loading="lazy"><b>Over Under</b><span>2023–24</span></a></li></ul>
+    </section>
+  </main>
+  <footer>
+    <div class="foot-links"><nav aria-label="RoboRoute"><h2>RoboRoute</h2><ul><li><a href="../app/">Open the planner</a></li><li><a href="../guide/">How to plan an auton</a></li><li><a href="../#questions">Questions</a></li><li><a href="https://github.com/samuel-asefa/RoboRoute/releases">What’s new</a></li></ul></nav><nav aria-label="Code for"><h2>Code for</h2><ul><li><a href="../lemlib/">LemLib</a></li><li><a href="../ez-template/">EZ-Template</a></li><li><a href="../jar-template/">JAR-Template</a></li></ul></nav><nav aria-label="Fields"><h2>Fields</h2><ul><li><a href="../override/">Override</a></li><li><a href="../push-back/">Push Back</a></li><li><a href="../high-stakes/">High Stakes</a></li><li><a href="../over-under/">Over Under</a></li></ul></nav></div>
+    <p>RoboRoute 4.0.0 by <a href="https://github.com/samuel-asefa">Samuel Asefa</a>. <a href="https://github.com/samuel-asefa/RoboRoute">Source on GitHub</a>. Not affiliated with VEX Robotics or the REC Foundation.</p>
+  </footer>
+</body>
+</html>

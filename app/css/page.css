@@ -1,0 +1,37 @@
+/* Guide, library and field pages. Loaded after home.css, which holds the shared parts. */
+.doc { background: #fff; } .nb { white-space: nowrap; }
+.skip { position: absolute; left: -999px; top: 0; z-index: 20; background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 0 0 12px 0; } .skip:focus { left: 0; }
+.doc .nav [aria-current] { font-weight: 700; }
+.lead { background: linear-gradient(#f4f6f7, #dfe4e7); padding: 110px var(--pad) 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr); gap: clamp(20px, 3vw, 50px); align-items: center; overflow: hidden; }
+.lead > div { display: grid; gap: 22px; justify-items: start; padding-block: clamp(20px, 3vw, 50px) clamp(48px, 5vw, 80px); } .lead h1 { font-size: clamp(42px, 5vw, 78px); } .lead p { font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; max-width: 32em; }
+.lead img { display: block; width: calc(100% + var(--pad)); max-width: none; height: auto; -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%); mask-image: linear-gradient(90deg, transparent, #000 7%); }
+.text { padding: clamp(56px, 6.4vw, 100px) var(--pad) 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); column-gap: clamp(32px, 6vw, 100px); align-items: start; align-content: start; } .text > * { grid-column: 2; max-width: 44em; } .text > h2 { grid-column: 1; grid-row: 1 / span 24; max-width: 11em; }
+.text > pre, .text > .scroll, .text > .cards { max-width: none; } .text > * + * { margin-top: 18px; } .text > h2 + * { margin-top: 4px; }
+.doc main > :last-child { padding-bottom: clamp(80px, 9vw, 140px); }
+.doc main h2 { font-size: clamp(28px, 2.7vw, 42px); line-height: 1.08; }
+.text ul:not(.cards), .text ol { padding: 0 0 0 1.35em; margin-bottom: 0; color: var(--ink-2); } .text li + li { margin-top: 10px; } .text strong { color: var(--ink); font-weight: 650; }
+.doc main a:not(.btn):hover { color: #0b7a3b; }
+pre { margin: 0; overflow-x: auto; background: #15181b; color: #c4ccd2; border-radius: 18px; padding: 22px 24px; font: 450 14px/1.75 "JetBrains Mono", ui-monospace, monospace; tab-size: 2; } pre b { font-weight: 450; color: #8fd3a8; } pre i { font-style: normal; color: #8b959d; }
+:not(pre) > code { font: 500 .86em/1.5 "JetBrains Mono", ui-monospace, monospace; background: var(--fill); border-radius: 6px; padding: 2px 6px; overflow-wrap: anywhere; }
+.scroll { overflow-x: auto; } table { border-collapse: collapse; width: 100%; font-size: 16.5px; } th, td { text-align: left; padding: 11px 16px 11px 0; border-bottom: 1px solid var(--line); vertical-align: top; } thead th { font-weight: 600; font-size: 15px; color: var(--ink-2); } tbody th { font-weight: 600; } td { color: var(--ink-2); }
+
+.spot { padding: clamp(44px, 5vw, 76px) var(--pad) 0; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 68px); align-items: start; }
+.spot-map { position: sticky; top: 92px; max-width: calc(100vh - 170px); width: 100%; } .spot-data > * + * { margin-top: 18px; }
+.map-box { position: relative; border-radius: 20px; overflow: hidden; background: #c9ced2; } .map img { display: block; width: 100%; height: auto; } .map svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.map-box.live { cursor: crosshair; }
+.map g circle { fill: #14171a; stroke: #fff; stroke-width: .7; transition: r .2s var(--ease); } .map g.red circle { fill: #b71d2b; } .map g.blue circle { fill: #0f69a6; } .map g.yellow circle { fill: #f3c51b; } .map g.orange circle { fill: #e06c10; }
+.map g text { font: 700 3.9px Figtree, sans-serif; fill: #fff; text-anchor: middle; } .map g.yellow text { fill: #14171a; } .map g.on circle { r: 5.4px; stroke-width: 1.2; }
+.map figcaption { justify-content: space-between; min-height: 28px; flex-wrap: wrap; } .map output { font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; }
+.coords td, .coords tbody th { padding-block: 8px; } .coords td { font-variant-numeric: tabular-nums; white-space: nowrap; } .coords tr[data-i] td:first-child, .coords tr[data-i] { transition: background .15s; } .coords tr.on { background: #e9f6ee; }
+.coords tr[data-i] td:first-child { width: 48px; } .dot { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--fill); font-weight: 650; font-size: 14px; color: var(--ink); }
+.spot details summary { font-size: 18px; padding-block: 16px; } .tall .scroll { max-height: 560px; overflow: auto; } .spot details .scroll { padding-bottom: 18px; max-height: 420px; overflow: auto; }
+
+.cards { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px; } .cards li + li { margin: 0; }
+.cards a { text-decoration: none; display: grid; } .cards img { width: 100%; height: auto; border-radius: 16px; margin-bottom: 10px; } .cards b { font: 700 20px/1.2 var(--display); } .cards span { color: var(--ink-2); font-size: 15.5px; }
+
+@media (max-width: 860px) {
+  .spot { grid-template-columns: 1fr; } .spot-map { position: static; max-width: none; }
+  .lead { grid-template-columns: 1fr; padding-top: 96px; gap: 0; } .lead > div { padding-bottom: 6px; } .lead img { width: calc(100% + 2 * var(--pad)); margin-inline: calc(-1 * var(--pad)); -webkit-mask-image: none; mask-image: none; }
+  .text { grid-template-columns: 1fr; } .text > *, .text > h2 { grid-column: 1; grid-row: auto; max-width: none; } .text > h2 + * { margin-top: 14px; } pre { font-size: 12.5px; padding: 18px; border-radius: 14px; } table { font-size: 15.5px; } .cards { grid-template-columns: repeat(2, 1fr); }
+}
+@media print { .nav, .lead .btn, footer, .next { display: none; } .lead { padding: 0; background: none; } .lead img { display: none; } .spot { display: block; } .spot-map { position: static; max-width: 420px; } }

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>LemLib Path Planner and Auton Generator | RoboRoute</title>
+  <meta name="description" content="Plan a VEX auton on a 3D field and copy LemLib code: moveToPoint, moveToPose, turnToHeading, swings, pure pursuit path files and callbacks. Free, no install.">
+  <link rel="canonical" href="https://roboroute.vercel.app/lemlib/">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="author" content="Samuel Asefa">
+  <meta name="theme-color" content="#eef0f2">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="RoboRoute">
+  <meta property="og:title" content="LemLib Path Planner and Auton Generator | RoboRoute">
+  <meta property="og:description" content="Plan a VEX auton on a 3D field and copy LemLib code: moveToPoint, moveToPose, turnToHeading, swings, pure pursuit path files and callbacks. Free, no install.">
+  <meta property="og:url" content="https://roboroute.vercel.app/lemlib/">
+  <meta property="og:image" content="https://roboroute.vercel.app/app/img/og/lemlib.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="LemLib code written by RoboRoute">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.ico" sizes="48x48">
+  <link rel="icon" href="../app/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../app/img/icon-192.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"LemLib path planner","description":"Plan a VEX auton on a 3D field and copy LemLib code: moveToPoint, moveToPose, turnToHeading, swings, pure pursuit path files and callbacks. Free, no install.","url":"https://roboroute.vercel.app/lemlib/","mainEntityOfPage":"https://roboroute.vercel.app/lemlib/","image":"https://roboroute.vercel.app/app/img/og/lemlib.jpg","datePublished":"2026-12-29","dateModified":"2026-12-29","inLanguage":"en","author":{"@id":"https://roboroute.vercel.app/#author"},"publisher":{"@id":"https://roboroute.vercel.app/#author"},"isPartOf":{"@id":"https://roboroute.vercel.app/#site"},"about":{"@id":"https://roboroute.vercel.app/#app"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"RoboRoute","item":"https://roboroute.vercel.app/"},{"@type":"ListItem","position":2,"name":"LemLib","item":"https://roboroute.vercel.app/lemlib/"}]},{"@type":"Person","@id":"https://roboroute.vercel.app/#author","name":"Samuel Asefa","url":"https://github.com/samuel-asefa"},{"@type":"WebSite","@id":"https://roboroute.vercel.app/#site","name":"RoboRoute","url":"https://roboroute.vercel.app/","inLanguage":"en","publisher":{"@id":"https://roboroute.vercel.app/#author"}},{"@type":"WebApplication","@id":"https://roboroute.vercel.app/#app","name":"RoboRoute","url":"https://roboroute.vercel.app/app/","softwareVersion":"4.0.0","dateModified":"2026-12-29","description":"Autonomous route planner for the VEX V5 Robotics Competition with a 3D field, drivetrain simulation and code export.","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript and WebGL","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"USD"},"author":{"@id":"https://roboroute.vercel.app/#author"},"image":"https://roboroute.vercel.app/app/img/og/home.jpg","screenshot":"https://roboroute.vercel.app/app/img/og/app.jpg","sameAs":"https://github.com/samuel-asefa/RoboRoute","featureList":["3D VEX V5 field","Drivetrain simulation","Collision and time checks","Override score and autonomous win point tracker","LemLib code export","EZ-Template code export","JAR-Template code export","Odometry log comparison","Share links","Offline use"]}]}</script>
+  <link rel="preload" href="../app/fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../app/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../app/css/home.css">
+  <link rel="stylesheet" href="../app/css/page.css">
+</head>
+<body class="doc">
+  <a class="skip" href="#main">Skip to the page</a>
+  <header class="nav">
+    <a class="logo" href="../" aria-label="RoboRoute home"><svg viewBox="0 0 137 173" aria-hidden="true"><path fill="currentColor" d="M0 0H75A62 62 0 0 1 89.5 122.3L137 173H90L22 104L0 123V55H67L43 79L59 89.7A32 32 0 1 0 75 30H0Z"/></svg>RoboRoute</a>
+    <nav aria-label="Main"><a href="../guide/">Guide</a><a href="../override/">Override</a><a href="../lemlib/" aria-current="page">LemLib</a><a href="../ez-template/">EZ-Template</a><a href="../jar-template/">JAR-Template</a></nav>
+    <a class="btn" href="../app/">Open RoboRoute</a>
+  </header>
+  <main id="main">
+    <div class="lead">
+      <div>
+        <h1>LemLib path planner</h1>
+        <p>Draw your autonomous on a 3D field, watch it run with LemLib’s own motion math, and copy the finished function into PROS.</p>
+        <a class="btn big" href="../app/">Plan a LemLib auton</a>
+      </div>
+      <img src="../app/img/lead/lemlib.webp" width="1200" height="860" alt="A robot curving around the Override field along its planned route" fetchpriority="high">
+    </div>
+    <section class="text">
+      <h2>The code you get</h2>
+      <p>This is real output for a short Override route: two drives, a turn, a claw, a curve that starts the intake after 12 inches, and a drive to a pose.</p>
+      <pre tabindex="0" aria-label="Example LemLib autonomous code"><code><i>// Left side</i>
+<i>// Override match, red alliance. Simulated time 5.8 s.</i>
+<i>// Inches, origin at field center. 0 degrees is +Y, clockwise is positive.</i>
+<i>// Made with RoboRoute.</i>
+
+<i>// Save each path file in the static/ folder of your PROS project.</i>
+ASSET(left_side_1_txt);
+
+<b>void</b> left_side() {
+  chassis.setPose(-62.7, -37, 90);
+  <i>// Clear the wall</i>
+  chassis.moveToPoint(-55, -37, 800);
+  chassis.turnToPoint(-47, -23.5, 900);
+  chassis.moveToPoint(-52.4, -32.6, 700, {.maxSpeed = 90});
+  chassis.waitUntilDone();
+  claw.set_value(<b>true</b>);
+  pros::delay(200);
+  chassis.moveToPoint(-56.5, -39.5, 800, {.forwards = <b>false</b>});
+  chassis.follow(left_side_1_txt, 12, 1400);
+  chassis.waitUntil(12);
+  intake.move(127);
+  chassis.turnToHeading(0, 1200);
+  chassis.moveToPose(-58, 30, 10, 2300);
+  chassis.waitUntilDone();
+}</code></pre>
+      <p>The number after each target is the timeout in milliseconds. RoboRoute sets it from the simulated time plus a margin, and you can type your own.</p>
+    </section>
+    <section class="text">
+      <h2>Which step makes which LemLib call</h2>
+      <div class="scroll"><table><thead><tr><th scope="col">In RoboRoute</th><th scope="col">In your code</th></tr></thead><tbody><tr><th scope="row">Drive</th><td><code>chassis.moveToPoint(x, y, timeout)</code></td></tr><tr><th scope="row">Pose</th><td><code>chassis.moveToPose(x, y, heading, timeout)</code></td></tr><tr><th scope="row">Curve</th><td><code>chassis.follow(path_txt, lookahead, timeout)</code> and a path file</td></tr><tr><th scope="row">Turn</th><td><code>chassis.turnToHeading(heading, timeout)</code></td></tr><tr><th scope="row">Face a point</th><td><code>chassis.turnToPoint(x, y, timeout)</code></td></tr><tr><th scope="row">Swing</th><td><code>chassis.swingToHeading(heading, DriveSide::LEFT, timeout)</code></td></tr><tr><th scope="row">Drive backwards</th><td><code>{.forwards = false}</code></td></tr><tr><th scope="row">Speed limit</th><td><code>{.maxSpeed = 90}</code></td></tr><tr><th scope="row">Roll into the next step</th><td><code>{.minSpeed = 60, .earlyExitRange = 4}</code></td></tr><tr><th scope="row">Mechanism while moving</th><td><code>chassis.waitUntil(inches)</code></td></tr></tbody></table></div>
+    </section>
+    <section class="text">
+      <h2>Add it to your PROS project</h2>
+      <ol>
+        <li>Set up LemLib and tune your chassis first. The object must be named <code>chassis</code>.</li>
+        <li>Copy the function into your source file and call it from <code>autonomous()</code>.</li>
+        <li>If the route has curves, download each path file and put it in the <code>static/</code> folder. The <code>ASSET</code> line at the top must match its name.</li>
+        <li>Replace the mechanism lines with your own. You can also write them once in the Robot tab and RoboRoute will use them every time.</li>
+      </ol>
+    </section>
+    <section class="text">
+      <h2>Match the simulation to your chassis</h2>
+      <p>In the Robot tab, enter your motors, cartridge, gear teeth, wheel size, track width and weight, then your PID gains. The simulation is only as good as these numbers.</p>
+      <div class="scroll"><table><thead><tr><th scope="col">LemLib setting</th><th scope="col">In the Robot tab</th></tr></thead><tbody><tr><th scope="row">Track width</th><td>Track width</td></tr><tr><th scope="row">Wheel diameter</th><td>Wheels</td></tr><tr><th scope="row">RPM</th><td>Cartridge, motor gear and wheel gear</td></tr><tr><th scope="row">kP, kI, kD</th><td>kP, kI, kD under Driving and Turning</td></tr><tr><th scope="row">Anti windup</th><td>Windup</td></tr><tr><th scope="row">Small error and timeout</th><td>Small error, for</td></tr><tr><th scope="row">Large error and timeout</th><td>Large error, for</td></tr><tr><th scope="row">Maximum acceleration</th><td>Slew</td></tr></tbody></table></div>
+    </section>
+    <section class="text">
+      <h2>If the robot does not follow the plan</h2>
+      <ul>
+        <li><strong>It drives the wrong way from the start.</strong> Check that <code>setPose</code> matches where the robot really sits, and that 0° points away from the audience.</li>
+        <li><strong>The claw or intake runs too early.</strong> LemLib motions run in the background, so your code moves on while the robot is still driving. RoboRoute adds <code>waitUntilDone()</code> before a mechanism or a delay, so keep those lines when you edit.</li>
+        <li><strong>It drifts a little more on every step.</strong> That is odometry, not the route. Print the position during a run and <a href="../guide/#log">load the log over the plan</a> to see where it starts.</li>
+      </ul>
+      <p>For everything else, the <a href="https://lemlib.readthedocs.io/">LemLib documentation</a> is the place to look.</p>
+    </section>
+    <section class="text">
+      <h2>Using something else?</h2>
+      <p>RoboRoute writes the same route for <a href="../ez-template/">EZ-Template</a> on PROS and <a href="../jar-template/">JAR-Template</a> on VEXcode. Switching takes one click, so a team can try two libraries without planning again. New to this? Start with <a href="../guide/">how to plan an auton</a>, or look up positions on the <a href="../override/">Override field</a>.</p>
+    </section>
+  </main>
+  <footer>
+    <div class="foot-links"><nav aria-label="RoboRoute"><h2>RoboRoute</h2><ul><li><a href="../app/">Open the planner</a></li><li><a href="../guide/">How to plan an auton</a></li><li><a href="../#questions">Questions</a></li><li><a href="https://github.com/samuel-asefa/RoboRoute/releases">What’s new</a></li></ul></nav><nav aria-label="Code for"><h2>Code for</h2><ul><li><a href="../lemlib/">LemLib</a></li><li><a href="../ez-template/">EZ-Template</a></li><li><a href="../jar-template/">JAR-Template</a></li></ul></nav><nav aria-label="Fields"><h2>Fields</h2><ul><li><a href="../override/">Override</a></li><li><a href="../push-back/">Push Back</a></li><li><a href="../high-stakes/">High Stakes</a></li><li><a href="../over-under/">Over Under</a></li></ul></nav></div>
+    <p>RoboRoute 4.0.0 by <a href="https://github.com/samuel-asefa">Samuel Asefa</a>. <a href="https://github.com/samuel-asefa/RoboRoute">Source on GitHub</a>. Not affiliated with VEX Robotics or the REC Foundation.</p>
+  </footer>
+</body>
+</html>

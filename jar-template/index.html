@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>JAR-Template Auton Planner for VEXcode | RoboRoute</title>
+  <meta name="description" content="Plan a VEX auton on a 3D field and copy JAR-Template code for VEXcode: drive_to_point, drive_to_pose, turn_to_angle and swings with real coordinates. Free.">
+  <link rel="canonical" href="https://roboroute.vercel.app/jar-template/">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="author" content="Samuel Asefa">
+  <meta name="theme-color" content="#eef0f2">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="RoboRoute">
+  <meta property="og:title" content="JAR-Template Auton Planner for VEXcode | RoboRoute">
+  <meta property="og:description" content="Plan a VEX auton on a 3D field and copy JAR-Template code for VEXcode: drive_to_point, drive_to_pose, turn_to_angle and swings with real coordinates. Free.">
+  <meta property="og:url" content="https://roboroute.vercel.app/jar-template/">
+  <meta property="og:image" content="https://roboroute.vercel.app/app/img/og/jar-template.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="JAR-Template code written by RoboRoute">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.ico" sizes="48x48">
+  <link rel="icon" href="../app/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../app/img/icon-192.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"JAR-Template auton planner","description":"Plan a VEX auton on a 3D field and copy JAR-Template code for VEXcode: drive_to_point, drive_to_pose, turn_to_angle and swings with real coordinates. Free.","url":"https://roboroute.vercel.app/jar-template/","mainEntityOfPage":"https://roboroute.vercel.app/jar-template/","image":"https://roboroute.vercel.app/app/img/og/jar-template.jpg","datePublished":"2026-12-29","dateModified":"2026-12-29","inLanguage":"en","author":{"@id":"https://roboroute.vercel.app/#author"},"publisher":{"@id":"https://roboroute.vercel.app/#author"},"isPartOf":{"@id":"https://roboroute.vercel.app/#site"},"about":{"@id":"https://roboroute.vercel.app/#app"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"RoboRoute","item":"https://roboroute.vercel.app/"},{"@type":"ListItem","position":2,"name":"JAR-Template","item":"https://roboroute.vercel.app/jar-template/"}]},{"@type":"Person","@id":"https://roboroute.vercel.app/#author","name":"Samuel Asefa","url":"https://github.com/samuel-asefa"},{"@type":"WebSite","@id":"https://roboroute.vercel.app/#site","name":"RoboRoute","url":"https://roboroute.vercel.app/","inLanguage":"en","publisher":{"@id":"https://roboroute.vercel.app/#author"}},{"@type":"WebApplication","@id":"https://roboroute.vercel.app/#app","name":"RoboRoute","url":"https://roboroute.vercel.app/app/","softwareVersion":"4.0.0","dateModified":"2026-12-29","description":"Autonomous route planner for the VEX V5 Robotics Competition with a 3D field, drivetrain simulation and code export.","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript and WebGL","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"USD"},"author":{"@id":"https://roboroute.vercel.app/#author"},"image":"https://roboroute.vercel.app/app/img/og/home.jpg","screenshot":"https://roboroute.vercel.app/app/img/og/app.jpg","sameAs":"https://github.com/samuel-asefa/RoboRoute","featureList":["3D VEX V5 field","Drivetrain simulation","Collision and time checks","Override score and autonomous win point tracker","LemLib code export","EZ-Template code export","JAR-Template code export","Odometry log comparison","Share links","Offline use"]}]}</script>
+  <link rel="preload" href="../app/fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../app/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../app/css/home.css">
+  <link rel="stylesheet" href="../app/css/page.css">
+</head>
+<body class="doc">
+  <a class="skip" href="#main">Skip to the page</a>
+  <header class="nav">
+    <a class="logo" href="../" aria-label="RoboRoute home"><svg viewBox="0 0 137 173" aria-hidden="true"><path fill="currentColor" d="M0 0H75A62 62 0 0 1 89.5 122.3L137 173H90L22 104L0 123V55H67L43 79L59 89.7A32 32 0 1 0 75 30H0Z"/></svg>RoboRoute</a>
+    <nav aria-label="Main"><a href="../guide/">Guide</a><a href="../override/">Override</a><a href="../lemlib/">LemLib</a><a href="../ez-template/">EZ-Template</a><a href="../jar-template/" aria-current="page">JAR-Template</a></nav>
+    <a class="btn" href="../app/">Open RoboRoute</a>
+  </header>
+  <main id="main">
+    <div class="lead">
+      <div>
+        <h1>JAR-Template auton planner</h1>
+        <p>A way to plan odometry autons in VEXcode. Draw the route on a 3D field and copy JAR-Template functions with real field coordinates.</p>
+        <a class="btn big" href="../app/">Plan a JAR-Template auton</a>
+      </div>
+      <img src="../app/img/lead/jar-template.webp" width="1200" height="860" alt="A robot beside the field wall with its route ahead" fetchpriority="high">
+    </div>
+    <section class="text">
+      <h2>The code you get</h2>
+      <p>This is real output for a short Override route, ready for a VEXcode project that uses JAR-Template.</p>
+      <pre tabindex="0" aria-label="Example JAR-Template autonomous code"><code><i>// Left side</i>
+<i>// Override match, red alliance. Simulated time 5.8 s.</i>
+<i>// Inches, origin at field center. 0 degrees is +Y, clockwise is positive.</i>
+<i>// Made with RoboRoute.</i>
+
+<b>void</b> left_side() {
+  chassis.set_coordinates(-62.7, -37, 90);
+  <i>// Clear the wall</i>
+  chassis.drive_to_point(-55, -37);
+  chassis.turn_to_point(-47, -23.5);
+  chassis.drive_to_point(-52.4, -32.6);
+  claw.set(<b>true</b>);
+  wait(200, msec);
+  <i>// Drives backwards: turn the back of the robot to the target first.</i>
+  chassis.turn_to_angle(30.7);
+  chassis.drive_to_point(-56.5, -39.5);
+  <i>// JAR motions block, so these run before the motion instead of during it.</i>
+  intake.spin(forward, 12, volt);
+  <i>// JAR has no path follower, so the curve becomes short drives.</i>
+  chassis.drive_to_point(-58.1, -27.7);
+  chassis.drive_to_point(-58.8, -15.8);
+  chassis.drive_to_point(-59, -3.9);
+  chassis.drive_to_point(-59, 4);
+  chassis.turn_to_angle(0);
+  chassis.drive_to_pose(-58, 30, 10);
+}</code></pre>
+    </section>
+    <section class="text">
+      <h2>Which step makes which JAR-Template call</h2>
+      <div class="scroll"><table><thead><tr><th scope="col">In RoboRoute</th><th scope="col">In your code</th></tr></thead><tbody><tr><th scope="row">Drive</th><td><code>chassis.drive_to_point(x, y)</code></td></tr><tr><th scope="row">Pose</th><td><code>chassis.drive_to_pose(x, y, angle)</code></td></tr><tr><th scope="row">Curve</th><td>Several <code>drive_to_point</code> calls along the line</td></tr><tr><th scope="row">Turn</th><td><code>chassis.turn_to_angle(angle)</code></td></tr><tr><th scope="row">Face a point</th><td><code>chassis.turn_to_point(x, y)</code></td></tr><tr><th scope="row">Swing</th><td><code>chassis.left_swing_to_angle(angle)</code></td></tr><tr><th scope="row">Wait</th><td><code>wait(250, msec)</code></td></tr></tbody></table></div>
+    </section>
+    <section class="text">
+      <h2>Two things that work differently</h2>
+      <p><strong>Motions finish before the next line runs.</strong> JAR-Template has no way to start a mechanism halfway through a drive. RoboRoute puts that code just before the motion and leaves a comment, so you can decide if that is early enough.</p>
+      <p><strong>There is no path follower.</strong> A curve becomes a row of short drives. The robot may slow down at each one. If that costs too much time, use one drive to a pose instead.</p>
+      <p>In the Robot tab, enter your motors, cartridge, gear teeth, wheel size, track width and weight, then your PID gains. The simulation is only as good as these numbers.</p>
+      <p>RoboRoute simulates with LemLib’s motion algorithms, so the times are an estimate for JAR-Template. Leave a second to spare. See the <a href="https://jacksonarearobotics.github.io/JAR-Template/">JAR-Template documentation</a> for odometry setup.</p>
+    </section>
+    <section class="text">
+      <h2>Using something else?</h2>
+      <p>RoboRoute writes the same route for <a href="../lemlib/">LemLib</a> on PROS and <a href="../ez-template/">EZ-Template</a> on PROS. Switching takes one click, so a team can try two libraries without planning again. New to this? Start with <a href="../guide/">how to plan an auton</a>, or look up positions on the <a href="../override/">Override field</a>.</p>
+    </section>
+  </main>
+  <footer>
+    <div class="foot-links"><nav aria-label="RoboRoute"><h2>RoboRoute</h2><ul><li><a href="../app/">Open the planner</a></li><li><a href="../guide/">How to plan an auton</a></li><li><a href="../#questions">Questions</a></li><li><a href="https://github.com/samuel-asefa/RoboRoute/releases">What’s new</a></li></ul></nav><nav aria-label="Code for"><h2>Code for</h2><ul><li><a href="../lemlib/">LemLib</a></li><li><a href="../ez-template/">EZ-Template</a></li><li><a href="../jar-template/">JAR-Template</a></li></ul></nav><nav aria-label="Fields"><h2>Fields</h2><ul><li><a href="../override/">Override</a></li><li><a href="../push-back/">Push Back</a></li><li><a href="../high-stakes/">High Stakes</a></li><li><a href="../over-under/">Over Under</a></li></ul></nav></div>
+    <p>RoboRoute 4.0.0 by <a href="https://github.com/samuel-asefa">Samuel Asefa</a>. <a href="https://github.com/samuel-asefa/RoboRoute">Source on GitHub</a>. Not affiliated with VEX Robotics or the REC Foundation.</p>
+  </footer>
+</body>
+</html>
