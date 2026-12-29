@@ -42,7 +42,7 @@ const commands = [
   { group: 'Edit', label: 'Duplicate step', key: `${MOD} D`, icon: 'dup', run: () => act.duplicateStep(), when: has },
   { group: 'Edit', label: 'Delete step', key: mac ? '⌫' : 'Del', icon: 'trash', run: () => act.removeStep(), when: has },
   { group: 'Edit', label: 'Remove every step after this one', icon: 'x', run: () => act.trimAfter(), when: has },
-  { group: 'Edit', label: 'Nudge a point', key: '← ↑ ↓ →' },
+  { group: 'Edit', label: 'Nudge a point or drawing', key: '← ↑ ↓ →' },
   { group: 'Edit', label: 'Turn the heading', key: 'R', icon: 'rotate', run: () => turn(15) },
   { group: 'Edit', label: 'Clear all steps', icon: 'trash', run: act.clearSteps },
   { group: 'View', label: '3D view', key: '1', icon: 'layers', run: () => space.setView('orbit') },
@@ -80,12 +80,13 @@ addEventListener('keydown', (e) => {
   if (typing) return;
   if (mod && k === 'z') { e.preventDefault(); return e.shiftKey ? redo() : undo(); }
   if (mod && k === 'y') { e.preventDefault(); return redo(); }
-  if (mod && k === 'd') { e.preventDefault(); return act.duplicateStep(); }
+  if (mod && k === 'd') { e.preventDefault(); if (state.tool === 'draw' && space.duplicateSketch()) return; return act.duplicateStep(); }
   if (mod || e.altKey) return;
   if (k === ' ') { if (e.target.closest?.('button, summary, [role=menu]') && !e.target.closest('.play')) return; e.preventDefault(); if (!e.repeat) act.togglePlay(); return; }
   if (k === 'escape') { if (closeMenu()) return; if (state.tool !== 'select') return setTool('select'); if (code.codeOpen()) return code.show(false); if (state.selected !== null) act.select(null); return; }
   if (k === 'backspace' || k === 'delete') { e.preventDefault(); if (state.tool === 'draw' && space.deleteSketch()) return; if (has()) act.removeStep(); return; }
   const arrow = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, 1], arrowdown: [0, -1] }[k];
+  if (arrow && state.tool === 'draw') { const d = e.shiftKey ? 6 : 0.5; if (space.nudgeSketch(arrow[0] * d, arrow[1] * d)) return e.preventDefault(); }
   if (arrow) { if (state.selected === null) { if (arrow[0]) act.seek(state.time + arrow[0] * (e.shiftKey ? 1 : 0.1)); return; } e.preventDefault(); const d = e.shiftKey ? 6 : 0.5; return nudge(arrow[0] * d, arrow[1] * d); }
   if (k === 'r') return turn(e.shiftKey ? -15 : 15);
   const c = commands.find((q) => q.key && q.key.toLowerCase() === k);
@@ -131,6 +132,10 @@ function sheetNav() {
   const sync = () => btns.forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === document.body.dataset.sheet));
   onChange((w) => { if (w.tab && small() && document.body.dataset.sheet && document.body.dataset.sheet !== 'steps') { document.body.dataset.sheet = state.tab; sync(); } });
   document.body.dataset.sheet = 'steps'; sync();
+  addEventListener('roboroute:typed', () => { // a new drawing is ready for its words or numbers
+    if (small()) { document.body.dataset.sheet = 'step'; sync(); layout(); }
+    const group = $('#right .numbers'), box = group?.querySelector('input'); group?.scrollIntoView({ block: 'nearest' }); box?.focus({ preventScroll: true }); box?.select();
+  });
 }
 
 /** Tells the camera which part of the window is free, so the field stays centered in it. */
@@ -163,10 +168,11 @@ function intro() {
   const r = current(), sample = TEMPLATES[0].make();
   if (state.seenIntro || r.name !== sample.name || r.steps.length !== sample.steps.length) return; // only describes the example
   const card = $('#intro'), score = derived.checks.score;
-  const done = () => { state.seenIntro = true; save(); card.classList.add('out'); setTimeout(() => card.remove(), 300); };
+  const done = () => { off(); state.seenIntro = true; save(); card.classList.add('out'); setTimeout(() => card.remove(), 300); };
   card.append(h('h2', {}, `This route scores ${score?.total ?? 0} points in ${derived.sim.total.toFixed(1)} seconds`), h('p', {}, 'It is an example for Override. Watch it run, move a point, and the time, score and code update as you go.'),
     h('div', {}, button('Watch it run', { kind: 'primary', onclick: () => { done(); act.seek(0); act.togglePlay(); } }, 'play'), button('Start my own', { onclick: () => { done(); act.newRoute(); toast('Click the field to drive there. Drag as you click to set the heading.'); } })), iconButton('x', 'Close', { onclick: done, 'data-tip': null }));
   card.hidden = false;
+  const off = onChange((w) => { if (w.tool || w.route) done(); }); // out of the way once someone starts working
 }
 
 async function main() {

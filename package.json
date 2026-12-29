@@ -1,6 +1,6 @@
 {
   "name": "roboroute",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "private": true,
   "type": "module",
   "description": "Plan, simulate and export VEX V5 autonomous routes on a 3D field.",

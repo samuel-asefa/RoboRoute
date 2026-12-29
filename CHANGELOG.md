@@ -1,5 +1,26 @@
 # Changelog
 
+## 4.1.0 (2026-12-29)
+
+### New
+
+- Type exact numbers for drawings: start, end, length and direction for an arrow, or center, width and depth for a box. Simple sums such as `23.5*2` work too ([#6](https://github.com/samuel-asefa/RoboRoute/issues/6)).
+- Type a color code such as `#F2C230`, and type the line thickness.
+- Text labels on the field, with their own size and angle.
+- Add an arrow, box or label by numbers, without a mouse.
+- Move a selected drawing with the arrow keys, and duplicate it with `Ctrl` or `⌘` + `D`.
+
+### Changed
+
+- Arrows, boxes and labels follow the grid while you draw. Hold `Alt` to turn it off.
+- Drawings stop at the field walls.
+- The drawing color and sizes are remembered for your next visit.
+- The welcome card closes when you start working.
+
+### Fixed
+
+- The black swatch is visible in dark mode.
+
 ## 4.0.0 (2026-12-29)
 
 RoboRoute is rebuilt from the ground up, with a new home at [roboroute.vercel.app](https://roboroute.vercel.app).

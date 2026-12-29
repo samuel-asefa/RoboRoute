@@ -19,7 +19,7 @@
   --ui: Figtree, "Avenir Next", system-ui, sans-serif;
   --code: "JetBrains Mono", ui-monospace, Menlo, monospace;
 }
-:root[data-theme=dark] {
+:root[data-theme=dark] { --chip-edge: rgb(255 255 255 / .34);
   color-scheme: dark;
   --ground-1: #24292d; --ground-2: #121517;
   --sheet: #1c2023; --fill: #282d31; --fill-2: #343a3f; --line: #30363a; --line-2: #4a5258;
@@ -187,6 +187,9 @@ body.ready #top { --from: 0, -16px; } body.ready #time { --from: 0, 24px; animat
 .title-tools { display: flex; margin-right: -6px; }
 .group { display: grid; gap: 12px; }
 .panel-body > .group + .group { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 16px; }
+.head-row { display: flex; align-items: center; justify-content: space-between; min-height: 32px; }
+.hex input { height: 38px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.text input[aria-invalid=true] { border-color: #c22b2b; }
 .group h3 { font: 700 16.5px/1.2 var(--display); }
 .hint { color: var(--ink-3); font-size: 13px; line-height: 1.45; text-wrap: pretty; }
 .heading-row { display: grid; grid-template-columns: 74px 1fr; gap: 14px; align-items: center; }
@@ -258,10 +261,11 @@ button.issue:hover { background: var(--fill); }
 #dock button:hover { background: var(--fill); color: var(--ink); }
 #dock button[aria-pressed=true] { background: var(--btn); color: var(--btn-text); }
 .chips { display: flex; justify-content: space-between; }
-.chip { width: 26px; height: 26px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgb(20 23 26 / .22); transition: transform .15s var(--ease); }
+.chip { width: 26px; height: 26px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px var(--chip-edge, rgb(20 23 26 / .22)); transition: transform .15s var(--ease); }
 .chip:hover { transform: scale(1.12); }
 .chip[aria-pressed=true] { outline: 2.5px solid var(--go); outline-offset: 2px; }
 .chip.any { overflow: hidden; background: conic-gradient(#ff5a4f, #f2c230, #5bf09a, #4aa8ff, #b57bff, #ff5a4f); cursor: pointer; }
+.chip.any.on { outline: 2.5px solid var(--go); outline-offset: 2px; background: var(--c); }
 .chip.any input { opacity: 0; width: 100%; height: 100%; cursor: pointer; }
 #tag { position: absolute; left: 14px; top: -34px; padding: 5px 9px; border-radius: 9px; background: #14171a; color: #fff; font: 600 13px/1.2 var(--ui); font-variant-numeric: tabular-nums; white-space: pre; pointer-events: none; will-change: transform; }
 

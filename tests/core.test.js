@@ -6,6 +6,7 @@ import { simulate, sampleAt } from '../app/js/core/sim.js';
 import { runChecks, partnerConflict } from '../app/js/core/checks.js';
 import { generate, pathFiles, parseLog, compareLog, trajectoryCsv } from '../app/js/core/codegen.js';
 import { TEMPLATES } from '../app/js/core/templates.js';
+import { measureSketch, moveSketch, readColor, setMeasure } from '../app/js/core/sketch.js';
 import { bezier, dist, distToFootprint, distToSegment, headingTo, splitCurve, wrap180 } from '../app/js/core/geometry.js';
 
 const robot = defaultRobot();
@@ -241,4 +242,46 @@ test('EZ-Template runs mechanisms on joined curves in driving order', () => {
   const bot = defaultRobot(), f = fieldById('empty'), code = generate('ez', r, bot, f, simulate(r, bot, f));
   const waits = [...code.matchAll(/pid_wait_until\(\{(-?[\d.]+)_in/g)].map((m) => Number(m[1]));
   assert.equal(waits.length, 2); assert.ok(waits[0] < waits[1], `${waits}`);
+});
+
+// ---------------------------------------------------------------- drawings
+const arrow = { type: 'arrow', color: '#ffffff', size: 1, pts: [{ x: 0, y: 0 }, { x: 0, y: 20 }] };
+const boxed = { type: 'box', color: '#ffffff', size: 1, pts: [{ x: -10, y: 5 }, { x: 10, y: -5 }] };
+const near = (a, b, m) => assert.ok(Math.abs(a - b) < 0.01, `${m || ''} ${a} is not ${b}`);
+
+test('Typed numbers land exactly on a drawing', () => {
+  let s = setMeasure(setMeasure(arrow, 'length', 30), 'angle', 90);
+  near(s.pts[1].x, 30); near(s.pts[1].y, 0); assert.deepEqual(s.pts[0], { x: 0, y: 0 });
+  s = setMeasure(s, 'y1', -12); near(measureSketch(s).y1, -12); near(measureSketch(s).x2, 30);
+  s = setMeasure(setMeasure(setMeasure(boxed, 'w', 47), 'd', 23.5), 'x', -30);
+  const m = measureSketch(s); near(m.w, 47); near(m.d, 23.5); near(m.x, -30); near(m.y, 0);
+  const label = { type: 'text', text: 'Wait here', size: 5, rot: 0, color: '#ffffff', pts: [{ x: 1, y: 2 }] };
+  assert.equal(setMeasure(label, 'rot', -90).rot, 270); assert.equal(setMeasure(label, 'size', 99).size, 24);
+  assert.equal(setMeasure(arrow, 'length', NaN), arrow); assert.equal(setMeasure(arrow, 'w', 5), arrow);
+});
+
+test('Drawings stay inside the walls and keep their shape', () => {
+  const far = setMeasure(arrow, 'length', 500), m = measureSketch(far);
+  near(m.y2, 70.25); near(m.angle, 0);
+  const moved = moveSketch(boxed, 500, -500), b = measureSketch(moved);
+  near(b.w, 20); near(b.d, 10); near(b.x, 60.25); near(b.y, -65.25);
+  const saved = parseRoutine({ ...makeRoutine('empty', {}), sketches: [moved, far] });
+  near(measureSketch(saved.sketches[0]).w, 20, 'after a reload'); near(measureSketch(saved.sketches[1]).length, m.length);
+  for (const a of [0, 45, 133, 271]) { const p = setMeasure({ ...arrow, pts: [{ x: 60, y: 60 }, { x: 50, y: 50 }] }, 'angle', a).pts[1]; assert.ok(Math.abs(p.x) <= 70.26 && Math.abs(p.y) <= 70.26); }
+});
+
+test('Labels survive saving, and bad ones are dropped', () => {
+  const r = parseRoutine({ ...makeRoutine('empty', {}), sketches: [
+    { type: 'text', text: '  Partner starts here ', rot: 450, size: 6, color: '#F2C230', pts: [{ x: 5, y: 6 }] },
+    { type: 'text', text: '   ', pts: [{ x: 0, y: 0 }] }, { type: 'arrow', pts: [{ x: 0, y: 0 }] }, { type: 'text', text: 'x'.repeat(500), pts: [{ x: 0, y: 0 }] }] });
+  assert.equal(r.sketches.length, 3);
+  assert.equal(r.sketches[0].text, 'Partner starts here'); assert.equal(r.sketches[0].rot, 90); assert.equal(r.sketches[0].size, 6);
+  assert.equal(r.sketches[1].type, 'pen'); assert.equal(r.sketches[2].text.length, 60);
+  const flipped = transformRoutine(r, 'rotate').sketches[0];
+  assert.deepEqual(flipped.pts, [{ x: -5, y: -6 }]); assert.equal(flipped.rot, 90, 'labels stay readable');
+});
+
+test('Color codes can be typed in the usual ways', () => {
+  assert.equal(readColor('#F2C230'), '#f2c230'); assert.equal(readColor(' f2c230 '), '#f2c230'); assert.equal(readColor('#fc3'), '#ffcc33');
+  for (const bad of ['', '#', '#ff', 'red', '#12345', '#gggggg', 'url(x)']) assert.equal(readColor(bad), null, bad);
 });

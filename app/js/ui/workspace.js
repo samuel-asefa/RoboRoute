@@ -2,10 +2,11 @@
 import { Stage } from '../scene/stage.js';
 import { Field3D } from '../scene/field3d.js';
 import { Robot3D } from '../scene/robot3d.js';
-import { Route3D, sketchBounds, corners } from '../scene/route3d.js';
+import { Route3D } from '../scene/route3d.js';
 import { sampleAt } from '../core/sim.js';
 import { uid } from '../core/model.js';
-import { dist, headingTo, headingVec, round, wrap180, wrap360, distToSegment, distToFootprint, HALF } from '../core/geometry.js';
+import { sketchBounds, corners, moveSketch, scaleSketch, measureSketch, newSketch, sketchLabel } from '../core/sketch.js';
+import { dist, headingTo, headingVec, round, clamp, wrap180, wrap360, distToSegment, distToFootprint, HALF } from '../core/geometry.js';
 import { state, derived, current, field, edit, endMerge, emit } from '../store.js';
 import * as act from '../actions.js';
 import { h, $, menu, closeMenu } from './dom.js';
@@ -138,6 +139,7 @@ let pinch = null;
 
 function bind(c) {
   c.addEventListener('pointerdown', down);
+  c.addEventListener('mousedown', (e) => e.preventDefault()); // a tap must not take the cursor out of a new label's text box
   c.addEventListener('pointermove', moveEvt);
   c.addEventListener('pointerup', up);
   c.addEventListener('pointercancel', up);
@@ -168,7 +170,7 @@ function down(e) {
   const inside = Math.abs(p.x) <= HALF + 4 && Math.abs(p.y) <= HALF + 4;
   const fine = e.altKey;
   if (state.tool === 'measure' && inside) { drag = { ...base, kind: 'measure', from: act.snapPoint(p, fine) }; measure = [drag.from, drag.from]; return; }
-  if (state.tool === 'draw' && inside && state.show.sketches) { drag = { ...base, ...sketchDown(p) }; return; }
+  if (state.tool === 'draw' && inside && state.show.sketches) { drag = { ...base, ...sketchDown(p, e) }; return; }
   const target = hit(p, e.pointerType === 'touch');
   if (target && target.kind !== 'path') {
     if (state.playing) act.seek(state.time);
@@ -341,6 +343,7 @@ function sketchAt(p) {
   const pad = 9 * px();
   return [...sketches()].reverse().find((s) => {
     const reach = pad + s.size / 2, P = s.pts;
+    if (s.type === 'text') return inBox(sketchBounds(s), p, pad / 2);
     if (s.type === 'box') { const b = sketchBounds(s), c = corners(b); return c.some((a, i) => distToSegment(p, { x: a[0], y: a[1] }, { x: c[(i + 1) % 4][0], y: c[(i + 1) % 4][1] }) < reach); }
     return P.length === 1 ? dist(P[0], p) < reach : P.some((q, i) => i && distToSegment(p, P[i - 1], q) < reach);
   });
@@ -350,51 +353,88 @@ function cornerAt(p) {
   return corners(sketchBounds(s)).findIndex(([x, y]) => dist(p, { x, y }) < 12 * px());
 }
 function sketchCursor(p) { return cornerAt(p) >= 0 ? 'nwse-resize' : sketchAt(p) ? 'move' : ''; }
-function sketchDown(p) {
+/** Keeps shapes on the field and on the grid. Alt turns the grid off. */
+const onGrid = (p, e, free) => { const k = free || e.altKey || !state.snap ? 0.01 : state.snap, g = (v) => clamp(round(Math.round(v / k) * k, 2), -HALF, HALF); return { x: g(p.x), y: g(p.y) }; };
+function sketchDown(p, e) {
   const k = state.sketch;
   if (k.mode === 'erase') { eraseAt(p, true); return { kind: 'sk-erase' }; }
   if (k.mode === 'select') {
     const c = cornerAt(p), cur = sketches().find((s) => s.id === k.selected);
-    if (c >= 0) return { kind: 'sk-size', corner: c, box: sketchBounds(cur), orig: structuredClone(cur.pts) };
+    if (c >= 0) return { kind: 'sk-size', corner: c, box: sketchBounds(cur), orig: structuredClone(cur) };
     const s = sketchAt(p) || (cur && inBox(sketchBounds(cur), p, 0) ? cur : null);
-    k.selected = s?.id || null; if (s) { k.color = s.color; k.size = s.size; }
+    k.selected = s?.id || null; if (s) { k.color = s.color; if (s.type === 'text') k.textSize = s.size; else k.size = s.size; }
     syncSketch(); emit({ sketch: true });
-    return s ? { kind: 'sk-move', orig: structuredClone(s.pts) } : { kind: 'camera' };
+    return s ? { kind: 'sk-move', orig: structuredClone(s) } : { kind: 'camera' };
   }
-  draft = { id: 'draft', type: k.mode, color: k.color, size: k.size, pts: k.mode === 'pen' ? [p] : [p, p] };
+  const at = onGrid(p, e, k.mode === 'pen');
+  draft = k.mode === 'text' ? { id: 'draft', type: 'text', text: 'Label', rot: 0, color: k.color, size: k.textSize, pts: [at] }
+    : { id: 'draft', type: k.mode, color: k.color, size: k.size, pts: k.mode === 'pen' ? [at] : [at, at] };
   k.selected = null; syncSketch();
   return { kind: 'sk-draw' };
 }
 function sketchMove(p, e) {
   const k = state.sketch;
   if (drag.kind === 'sk-draw' && draft) {
-    if (draft.type === 'pen') { if (dist(draft.pts.at(-1), p) > 0.3) draft.pts.push({ x: round(p.x, 2), y: round(p.y, 2) }); } else {
+    if (draft.type === 'pen') { const q = onGrid(p, e, true); if (dist(draft.pts.at(-1), q) > 0.3) draft.pts.push(q); } else if (draft.type === 'text') { draft.pts[0] = onGrid(p, e); } else {
       const a = draft.pts[0]; let q = p;
       if (e.shiftKey) { const dx = p.x - a.x, dy = p.y - a.y; if (draft.type === 'box') { const m = Math.max(Math.abs(dx), Math.abs(dy)); q = { x: a.x + Math.sign(dx) * m, y: a.y + Math.sign(dy) * m }; } else { const an = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * Math.PI / 4, m = Math.hypot(dx, dy); q = { x: a.x + Math.cos(an) * m, y: a.y + Math.sin(an) * m }; } }
-      draft.pts[1] = { x: round(q.x, 2), y: round(q.y, 2) };
+      draft.pts[1] = onGrid(q, e);
+      label(draft.pts[1], sketchLabel(draft));
     }
     syncSketch(); return;
   }
   if (drag.kind === 'sk-erase') return eraseAt(p, false);
-  const s = () => sketches().find((q) => q.id === k.selected);
-  if (drag.kind === 'sk-move') { const dx = p.x - drag.p.x, dy = p.y - drag.p.y; edit(() => { s().pts = drag.orig.map((q) => ({ x: q.x + dx, y: q.y + dy })); }, { merge: `sk${k.selected}` }); }
+  const put = (next, merge) => { swapSketch(k.selected, next, merge); label(p, drag.kind === 'sk-size' ? sketchLabel(next) : whereIs(next)); };
+  if (drag.kind === 'sk-move') {
+    let dx = p.x - drag.p.x, dy = p.y - drag.p.y;
+    if (!e.altKey && state.snap && drag.orig.type !== 'pen') { const a = drag.orig.pts[0], q = onGrid({ x: a.x + dx, y: a.y + dy }, e); dx = q.x - a.x; dy = q.y - a.y; }
+    put(moveSketch(drag.orig, dx, dy), `sk${k.selected}`);
+  }
   if (drag.kind === 'sk-size') {
-    const b = drag.box, left = drag.corner === 0 || drag.corner === 3, topSide = drag.corner < 2;
+    const b = drag.box, left = drag.corner === 0 || drag.corner === 3, topSide = drag.corner < 2, q = onGrid(p, e, drag.orig.type === 'pen' || drag.orig.type === 'text');
     const ax = left ? b.x1 : b.x0, ay = topSide ? b.y0 : b.y1, w = (left ? b.x0 : b.x1) - ax, hh = (topSide ? b.y1 : b.y0) - ay;
-    let kx = Math.abs(w) < 0.5 ? 1 : (p.x - ax) / w, ky = Math.abs(hh) < 0.5 ? 1 : (p.y - ay) / hh;
+    let kx = Math.abs(w) < 0.5 ? 1 : (q.x - ax) / w, ky = Math.abs(hh) < 0.5 ? 1 : (q.y - ay) / hh;
     if (e.shiftKey) kx = ky = Math.max(kx, ky);
-    edit(() => { s().pts = drag.orig.map((q) => ({ x: ax + (q.x - ax) * kx, y: ay + (q.y - ay) * ky })); }, { merge: `sz${k.selected}` });
+    put(scaleSketch(drag.orig, { x: ax, y: ay }, kx, ky), `sz${k.selected}`);
   }
 }
+const whereIs = (s) => { const m = measureSketch(s); return `${act.fmt(m.x1 ?? m.x)}, ${act.fmt(m.y1 ?? m.y)}`; };
 function sketchUp(d) {
   if (d.kind !== 'sk-draw' || !draft) return;
-  const s = { ...draft, id: uid() }; draft = null;
-  if (s.type !== 'pen' && dist(s.pts[0], s.pts[1]) < 1) return syncSketch();
-  edit((r) => { r.sketches.push(s); });
+  const s = { ...draft }; draft = null;
+  if ((s.type === 'arrow' || s.type === 'box') && dist(s.pts[0], s.pts[1]) < 1) return syncSketch();
+  addSketch(s);
+}
+function addSketch(s, typed = s.type === 'text') {
+  const id = uid(); state.sketch.last = id;
+  edit((r) => { r.sketches.push({ ...s, id }); });
+  emit({ sketch: true });
+  if (typed) dispatchEvent(new Event('roboroute:typed')); // the panel puts the cursor in its first box
+}
+/** The drawing the number fields describe: the selected one, or the last one drawn with this tool. */
+export function targetSketch() {
+  const k = state.sketch, s = sketches().find((q) => q.id === (k.mode === 'select' ? k.selected : k.last));
+  return s && (k.mode === 'select' || k.mode === s.type) ? s : null;
+}
+export function swapSketch(id, next, merge) { edit((r) => { r.sketches = r.sketches.map((q) => (q.id === id ? { ...next, id } : q)); }, { merge }); }
+/** Adds a shape without drawing it, ready for numbers. */
+export function addByNumbers() {
+  const k = state.sketch, text = k.mode === 'text';
+  addSketch(newSketch(k.mode, sketches(), { color: k.color, size: text ? k.textSize : k.size, ...(text ? { text: 'Label', rot: 0 } : {}) }), true);
+}
+export function nudgeSketch(dx, dy) {
+  const s = state.sketch.mode === 'select' && targetSketch(); if (!s) return false;
+  swapSketch(s.id, moveSketch(s, dx, dy), `nk${s.id}`); return true;
+}
+export function duplicateSketch() {
+  const s = targetSketch(); if (!s) return false;
+  const copy = moveSketch(structuredClone(s), 4, -4); addSketch(copy, false);
+  if (state.sketch.mode === 'select') { state.sketch.selected = state.sketch.last; syncSketch(); emit({ sketch: true }); }
+  return true;
 }
 function eraseAt(p) { const s = sketchAt(p); if (s) edit((r) => { r.sketches = r.sketches.filter((q) => q !== s); }, { merge: 'erase' }); }
 export function deleteSketch() {
-  const id = state.sketch.selected; if (!id) return false;
+  const id = targetSketch()?.id; if (!id) return false;
   state.sketch.selected = null;
   edit((r) => { r.sketches = r.sketches.filter((s) => s.id !== id); });
   emit({ sketch: true });

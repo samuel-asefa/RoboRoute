@@ -1,5 +1,6 @@
 // Routine and robot data, plus the edits that transform them.
 import { fieldById, transformPoint } from './fields.js';
+import { SKETCH_TYPES, SKETCH_SIZE, LABEL_MAX } from './sketch.js';
 import { wrap360, wrap180, headingTo, headingVec, dist, lerp, round, clamp, HALF } from './geometry.js';
 
 let seq = 0;
@@ -192,10 +193,13 @@ function cleanStep(s) {
 const HEX = /^#[0-9a-f]{6}$/i;
 function cleanSketch(k) {
   if (!k || !Array.isArray(k.pts) || !k.pts.length) return null;
+  const type = k.type in SKETCH_TYPES && (k.pts.length > 1 || k.type === 'text') ? k.type : 'pen', words = String(k.text ?? '').trim().slice(0, LABEL_MAX);
+  if (type === 'text' && !words) return null;
   return {
-    id: uid(), type: ['pen', 'arrow', 'box'].includes(k.type) ? k.type : 'pen',
-    color: HEX.test(k.color) ? k.color : '#ffffff', size: clamp(num(k.size, 0.7), 0.1, 18),
-    pts: k.pts.slice(0, 4000).map((p) => pointIn(p)),
+    id: uid(), type, color: HEX.test(k.color) ? k.color : '#ffffff',
+    size: type === 'text' ? clamp(num(k.size, 5), ...SKETCH_SIZE.text) : clamp(num(k.size, 0.7), ...SKETCH_SIZE.line),
+    pts: k.pts.slice(0, type === 'pen' ? 4000 : type === 'text' ? 1 : 2).map((p) => pointIn(p)),
+    ...(type === 'text' ? { text: words, rot: wrap360(num(k.rot, 0)) } : {}),
   };
 }
 

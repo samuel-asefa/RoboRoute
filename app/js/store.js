@@ -1,4 +1,5 @@
 // Application state, undo history, autosave.
+import { readColor, SKETCH_SIZE } from './core/sketch.js';
 import { fieldById } from './core/fields.js';
 import { cleanRobot, defaultRobot, makeRoutine, parseRoutine, plannedPoses } from './core/model.js';
 import { simulate } from './core/sim.js';
@@ -12,7 +13,7 @@ export const state = {
   selected: null, hover: null, tool: 'select', tab: 'step', time: 0, playing: false, rate: 1,
   view: 'orbit', theme: 'light', partnerId: null, log: null, codeTarget: 'lemlib',
   show: { speed: true, sweep: false, ghosts: false, sketches: true }, snap: 0.5, customImage: null, seenIntro: false,
-  sketch: { mode: 'pen', color: '#ffffff', size: 0.8, selected: null },
+  sketch: { mode: 'pen', color: '#ffffff', size: 0.8, textSize: 5, selected: null, last: null },
 };
 export const derived = {};
 
@@ -66,7 +67,7 @@ function restore(from, to) {
   if (i >= 0) { state.routines[i] = s.r; state.currentId = s.r.id; } else { state.routines.push(s.r); state.currentId = s.r.id; }
   state.robot = s.robot;
   if (state.selected !== null && state.selected >= s.r.steps.length) state.selected = null;
-  state.sketch.selected = null;
+  if (!s.r.sketches.some((k) => k.id === state.sketch.selected)) state.sketch.selected = null;
   mergeKey = null;
   recompute(); save(); emit({ route: true, field: true });
   return true;
@@ -106,9 +107,9 @@ export const storage = { onError: null };
 export function save() { clearTimeout(timer); timer = setTimeout(flush, 250); }
 export function flush() {
   clearTimeout(timer);
-  const { routines, currentId, robot, theme, show, snap: grid, codeTarget, seenIntro, partnerId } = state;
+  const { routines, currentId, robot, theme, show, snap: grid, codeTarget, seenIntro, partnerId } = state, { color, size, textSize } = state.sketch;
   try {
-    localStorage.setItem(KEY, JSON.stringify({ version: 4, routines, currentId, robot, theme, show, snap: grid, codeTarget, seenIntro, partnerId }));
+    localStorage.setItem(KEY, JSON.stringify({ version: 4, routines, currentId, robot, theme, show, snap: grid, codeTarget, seenIntro, partnerId, pen: { color, size, textSize } }));
     warned = false;
   } catch { if (!warned) { warned = true; storage.onError?.(); } }
 }
@@ -124,6 +125,10 @@ export function load() {
     if (['light', 'dark'].includes(saved.theme)) state.theme = saved.theme;
     Object.assign(state.show, saved.show); if ([0, 0.5, 1].includes(saved.snap)) state.snap = saved.snap;
     if (['lemlib', 'ez', 'jar'].includes(saved.codeTarget)) state.codeTarget = saved.codeTarget;
+    const pen = saved.pen || {}; // the last color and sizes used for drawing
+    if (readColor(pen.color)) state.sketch.color = readColor(pen.color);
+    if (pen.size >= SKETCH_SIZE.line[0] && pen.size <= SKETCH_SIZE.line[1]) state.sketch.size = pen.size;
+    if (pen.textSize >= SKETCH_SIZE.text[0] && pen.textSize <= SKETCH_SIZE.text[1]) state.sketch.textSize = pen.textSize;
     state.seenIntro = !!saved.seenIntro; state.partnerId = saved.partnerId || null;
     state.currentId = saved.currentId;
   }

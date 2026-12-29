@@ -1,14 +1,15 @@
 // Right panel: the selected step, the robot, and the checks.
-import { state, derived, current, field, edit, emit, undo, onChange } from '../store.js';
+import { state, derived, current, field, edit, emit, undo, onChange, save } from '../store.js';
 import { STEP_TYPES, CARTRIDGES, wheelRpm, topSpeed, uid, autoControls, defaultRobot } from '../core/model.js';
 import { POINTS } from '../core/checks.js';
 import { compareLog } from '../core/codegen.js';
-import { wrap360 } from '../core/geometry.js';
+import { wrap360, round, HALF } from '../core/geometry.js';
+import { SKETCH_TYPES, SKETCH_SIZE, LABEL_MAX, measureSketch, setMeasure, readColor } from '../core/sketch.js';
 import * as act from '../actions.js';
 import { h, number, slider, toggle, segmented, select, text, button, iconButton, toast } from './dom.js';
 import { icon } from './icons.js';
 import { openLog } from './dialogs.js';
-import { syncSketch } from './workspace.js';
+import { syncSketch, targetSketch, swapSketch, addByNumbers, duplicateSketch, deleteSketch } from './workspace.js';
 
 let body, tabs, live = [], key = '', open = new Set();
 const use = (el) => { live.push(el); return el; };
@@ -30,15 +31,18 @@ function render() {
   tab.setAttribute('aria-label', bads ? `Checks, ${bads} to fix` : warns ? `Checks, ${warns} to look at` : 'Checks, all clear');
   const s = state.selected >= 0 && state.selected !== null ? current().steps[state.selected] : null;
   const next = state.tab === 'checks' ? `checks${Math.random()}` : [state.tab, current().id, current().fieldId,
-    state.tab === 'step' ? [state.tool === 'draw', state.selected, s?.id, s?.type, s?.result?.type, s?.markers?.map((m) => m.id).join(), current().alliance, state.partnerId, state.routines.length].join()
+    state.tab === 'step' ? [state.tool === 'draw' && [state.sketch.mode, targetSketch()?.id, targetSketch()?.type], state.selected, s?.id, s?.type, s?.result?.type, s?.markers?.map((m) => m.id).join(), current().alliance, state.partnerId, state.routines.length].join()
       : state.robot.mechanisms.map((m) => m.id).join()].join('|');
   if (next === key) { live.forEach((c) => c.sync?.()); return; }
-  const focused = [...body.querySelectorAll('button')].indexOf(document.activeElement);
+  const nameOf = (b) => b?.getAttribute('aria-label') || b?.textContent, focused = [...body.querySelectorAll('button')].indexOf(document.activeElement), was = focused >= 0 && nameOf(document.activeElement);
   const top = key.split('|')[0] === next.split('|')[0] || (state.tab === 'checks' && key.startsWith('checks')) ? body.scrollTop : 0;
   key = next; live = [];
   body.replaceChildren(...[state.tab === 'robot' ? robotPanel() : state.tab === 'checks' ? checksPanel() : state.tool === 'draw' ? drawPanel() : state.selected === -1 ? startPanel() : s ? stepPanel(state.selected) : routePanel()].flat(9).filter(Boolean));
   body.scrollTop = top;
-  if (focused >= 0) body.querySelectorAll('button')[focused]?.focus({ preventScroll: true });
+  if (focused >= 0) { // stay on the same button, never on a different one that took its place
+    const all = [...body.querySelectorAll('button')], same = nameOf(all[focused]) === was ? all[focused] : all.find((b) => nameOf(b) === was);
+    (same || (state.tool === 'draw' ? body.querySelector('[role=radio][aria-checked=true]') : all[focused]))?.focus({ preventScroll: true });
+  }
 }
 
 const section = (title, ...kids) => h('section.group', {}, title && h('h3', {}, title), kids);
@@ -93,19 +97,66 @@ function title(ic, label, extra) { return h('header.panel-title', {}, h('span.st
 
 // ----------------------------------------------------------------- drawing
 const COLORS = [['#ffffff', 'White'], ['#f2c230', 'Yellow'], ['#ff8a3d', 'Orange'], ['#ff5a4f', 'Red'], ['#4aa8ff', 'Blue'], ['#5bf09a', 'Green'], ['#14171a', 'Black']];
-const HELP = { pen: 'Draw on the field with the mouse, a finger or a stylus.', arrow: 'Drag to draw an arrow. Hold Shift for 45° steps.', box: 'Drag to mark an area. Hold Shift for a square.', select: 'Click a drawing to move it. Drag a corner to resize it.', erase: 'Click or drag over a drawing to remove it.' };
+const HELP = {
+  pen: 'Draw on the field with the mouse, a finger or a stylus.', arrow: 'Drag to draw an arrow. Hold Shift for 45° steps, or Alt to turn off the grid.',
+  box: 'Drag to mark an area. Hold Shift for a square, or Alt to turn off the grid.', text: 'Click the field to place a label, then type the words.',
+  select: 'Click a drawing to move it. Drag a corner to resize it, or type exact numbers here.', erase: 'Click or drag over a drawing to remove it.',
+};
+const ADD = { arrow: 'Add an arrow by numbers', box: 'Add a box by numbers', text: 'Add a label by numbers' };
 function drawPanel() {
-  const k = state.sketch, picked = () => current().sketches.find((q) => q.id === k.selected);
-  const apply = (key, v, merge) => { k[key] = v; if (picked()) edit(() => { picked()[key] = v; }, { merge }); else emit({ sketch: true }); };
-  const custom = h('input', { type: 'color', 'aria-label': 'Any color', value: k.color, oninput: () => apply('color', custom.value, 'skc') });
-  const chips = COLORS.map(([c, n]) => { const b = h('button.chip', { type: 'button', 'aria-label': n, 'data-tip': n, style: { '--c': c }, onclick: () => apply('color', c) }); b.sync = () => b.setAttribute('aria-pressed', k.color === c); b.sync(); return use(b); });
-  const help = h('p.hint'); help.sync = () => { help.textContent = HELP[k.mode]; }; help.sync();
+  const k = state.sketch, mode = k.mode, t = targetSketch(), picking = mode === 'select', kind = picking ? t?.type : mode;
   const wipe = button('Clear all drawings', { onclick: () => { edit((r) => { r.sketches = []; }); toast('Drawings cleared.', { action: 'Undo', run: undo }); } }, 'trash'); wipe.sync = () => { wipe.disabled = !current().sketches.length; }; wipe.sync();
+  const name = kind && SKETCH_TYPES[kind];
   return [title('draw', 'Draw'),
-    use(segmented({ label: 'Drawing tool', options: [['pen', 'Pen'], ['arrow', 'Arrow'], ['box', 'Box'], ['select', 'Move and resize'], ['erase', 'Eraser']].map(([id, tip]) => ({ id, icon: id === 'erase' ? 'eraser' : id, aria: tip, tip })), get: () => k.mode, set: (v) => { k.mode = v; k.selected = null; syncSketch(); emit({ sketch: true }); } })), use(help),
-    section(null, h('div.lbl', {}, 'Color', h('div.chips', {}, chips, h('label.chip.any', { 'data-tip': 'Any color' }, custom))),
-      use(slider({ label: 'Thickness', min: 0.3, max: 6, step: 0.1, get: () => k.size, set: (v) => apply('size', v, 'sks'), format: (v) => `${Number(v).toFixed(1)} in` }))),
+    use(segmented({ label: 'Drawing tool', options: [['pen', 'Pen'], ['arrow', 'Arrow'], ['box', 'Box'], ['text', 'Label'], ['select', 'Move, resize and edit'], ['erase', 'Eraser']].map(([id, tip]) => ({ id, icon: id === 'erase' ? 'eraser' : id, aria: tip, tip })), get: () => k.mode, set: (v) => { k.mode = v; k.selected = null; syncSketch(); emit({ sketch: true }); } })),
+    h('p.hint', {}, HELP[mode]),
+    mode !== 'erase' && (!picking || t) && drawStyle(k, kind, picking ? `This ${name}` : ADD[mode] && `Next ${name}`, picking && t && sketchTools()),
+    t && mode !== 'pen' && drawNumbers(t.type, !picking && `Last ${name}`),
+    ADD[mode] && section(null, button(ADD[mode], { onclick: addByNumbers }, 'plus')),
     section(null, use(wipe))];
+}
+const sketchTools = () => h('span.title-tools', {}, iconButton('dup', 'Duplicate', { onclick: duplicateSketch }), iconButton('trash', 'Delete', { onclick: deleteSketch }));
+const headed = (name, tools) => name && h('header.head-row', {}, h('h3', {}, name), tools);
+
+/** Color and thickness, by picking or by typing. */
+function drawStyle(k, kind, name, tools) {
+  const isText = kind === 'text', sizeKey = isText ? 'textSize' : 'size', [min, max] = SKETCH_SIZE[isText ? 'text' : 'line'];
+  const apply = (key, v, merge) => {
+    k[key] = v; save();
+    const s = k.mode === 'select' && targetSketch();
+    if (s) swapSketch(s.id, { ...s, [key === 'color' ? 'color' : 'size']: v }, merge); else emit({ sketch: true });
+  };
+  const wheel = h('input', { type: 'color', 'aria-label': 'Pick any color', oninput: () => apply('color', wheel.value, 'skc') });
+  const any = h('label.chip.any', { 'data-tip': 'Pick any color' }, wheel);
+  any.sync = () => { wheel.value = k.color; const mine = !COLORS.some(([c]) => c === k.color); any.classList.toggle('on', mine); any.style.setProperty('--c', k.color); }; any.sync();
+  const chips = COLORS.map(([c, n]) => { const b = h('button.chip', { type: 'button', 'aria-label': n, 'data-tip': n, style: { '--c': c }, onclick: () => apply('color', c) }); b.sync = () => b.setAttribute('aria-pressed', k.color === c); b.sync(); return use(b); });
+  const code = use(text({ label: 'Color code', max: 7, get: () => k.color.toUpperCase(), set: (v) => { const c = readColor(v); box.setAttribute('aria-invalid', !c); if (c && c !== k.color) apply('color', c, 'skc'); } })), box = code.querySelector('input');
+  code.classList.add('hex');
+  box.addEventListener('focus', () => box.select());
+  box.addEventListener('blur', () => { box.removeAttribute('aria-invalid'); box.value = k.color.toUpperCase(); });
+  const size = { label: isText ? 'Letter height' : 'Thickness', step: isText ? 0.5 : 0.1, get: () => k[sizeKey], set: (v) => apply(sizeKey, v, 'sks') };
+  return h('section.group', { 'aria-label': name }, headed(name, tools),
+    h('div.lbl', {}, 'Color', h('div.chips', {}, chips, use(any))),
+    h('div.pair', {}, code, use(number({ ...size, unit: 'in', places: 2, min, max }))),
+    use(slider({ ...size, bare: true, max: isText ? 18 : 6, min: isText ? 2 : 0.3 })));
+}
+
+/** Position and size of one drawing. */
+function drawNumbers(type, name) {
+  const field = (label, key, o = {}) => use(number({ label, unit: 'in', step: 0.5, places: 2, ...o, get: () => { const s = targetSketch(); return s ? round(measureSketch(s)[key], o.places ?? 2) : null; }, set: (v) => { const s = targetSketch(); if (s) swapSketch(s.id, setMeasure(s, key, v), `sn${s.id}${key}`); } }));
+  const at = { min: -HALF, max: HALF }, long = { min: 1, max: 2 * HALF }, turn = { unit: '°', step: 5, places: 1, min: -360, max: 360 };
+  const pair = (...kids) => h('div.pair', {}, kids);
+  const rows = {
+    arrow: () => [pair(field('Start X', 'x1', at), field('Start Y', 'y1', at)), pair(field('End X', 'x2', at), field('End Y', 'y2', at)), pair(field('Length', 'length', { min: 1, max: 200 }), field('Direction', 'angle', turn))],
+    text: () => [labelWords(), pair(field('X', 'x', at), field('Y', 'y', at)), name ? pair(field('Letter height', 'size', { min: SKETCH_SIZE.text[0], max: SKETCH_SIZE.text[1] }), field('Angle', 'rot', turn)) : field('Angle', 'rot', turn)],
+  }[type] || (() => [pair(field('Center X', 'x', at), field('Center Y', 'y', at)), pair(field('Width', 'w', long), field('Depth', 'd', long))]);
+  return h('section.group.numbers', { 'aria-label': name || 'Position and size' }, headed(name, name && sketchTools()), rows());
+}
+function labelWords() {
+  const el = use(text({ label: 'Words', max: LABEL_MAX, get: () => targetSketch()?.text, set: (v) => { const s = targetSketch(); if (s && v.trim()) swapSketch(s.id, { ...s, text: v }, `sw${s.id}`); } }));
+  el.classList.add('words');
+  el.querySelector('input').addEventListener('blur', () => setTimeout(() => el.sync())); // an empty box goes back to the last words
+  return el;
 }
 
 // -------------------------------------------------------------------- step

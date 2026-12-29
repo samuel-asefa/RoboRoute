@@ -44,6 +44,7 @@ const P = {
   more: '<g fill="currentColor" stroke="none"><circle cx="4.5" cy="10" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="15.5" cy="10" r="1.5"/></g>',
   pen: '<path d="M3 14c3-8 5-8 5-3s2 4 4-1 4-3 5-1"/>',
   arrow: '<path d="M4 16L16 4M8.5 4H16v7.5"/>',
+  text: '<path d="M4.5 6.5v-2h11v2M10 4.5v11M7.8 15.5h4.4"/>',
   box: '<rect x="3.5" y="5" width="13" height="10" rx="1.5"/>',
   eraser: '<path d="M7.8 16.5h8.7M4 12.2l7.7-7.7a1.5 1.5 0 0 1 2.1 0l2.2 2.2a1.5 1.5 0 0 1 0 2.1l-7.7 7.7H6.8L4 14.3a1.5 1.5 0 0 1 0-2.1zM8 8.2l4.5 4.5"/>',
   robot: '<rect x="4" y="6.5" width="12" height="9.5" rx="2.2"/><path d="M10 6.5V3.5M7.7 10.3v1.2M12.3 10.3v1.2M2 10v3M18 10v3"/>',

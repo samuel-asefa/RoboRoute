@@ -1,6 +1,7 @@
 // The route on the field: driven path, planned path, waypoints, handles, sketches.
 import * as T from '../../vendor/three.min.js';
 import { HALF, headingVec, footprint, sampleBezier, DEG } from '../core/geometry.js';
+import { sketchBounds, corners, ruler } from '../core/sketch.js';
 import { toWorld } from './stage.js';
 import { canvas } from './materials.js';
 
@@ -236,17 +237,22 @@ export class Route3D {
 }
 const thin = (pts) => pts.filter((p, i, a) => { if (!i) { thin.last = p; return true; } if (Math.hypot(p.x - thin.last.x, p.y - thin.last.y) < 0.4) return false; thin.last = p; return true; });
 
-export function sketchBounds(s) {
-  const xs = s.pts.map((p) => p.x), ys = s.pts.map((p) => p.y);
-  return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
-}
-export const corners = (b) => [[b.x0, b.y1], [b.x1, b.y1], [b.x1, b.y0], [b.x0, b.y0]];
+const FACE = '700 100px Gabarito, "Avenir Next", system-ui, sans-serif';
+const probe = document.createElement('canvas').getContext('2d');
+ruler.width = (text, size) => { probe.font = FACE; return probe.measureText(text).width / 100 * size; };
+const light = (hex) => { const n = parseInt(hex.slice(1), 16); return (n >> 16) * 0.3 + (n >> 8 & 255) * 0.59 + (n & 255) * 0.11 > 90; };
 
 export function paintSketch(g, s, X, Y, k) {
   g.save();
   g.strokeStyle = g.fillStyle = s.color; g.lineWidth = s.size * k; g.lineCap = g.lineJoin = 'round';
   const P = s.pts;
-  if (s.type === 'box' && P.length > 1) {
+  if (s.type === 'text') {
+    const q = s.size * k / 100; // drawn at one size and scaled, so the measured width always matches
+    g.translate(X(P[0]), Y(P[0])); g.rotate((s.rot || 0) * DEG); g.scale(q, q);
+    g.font = FACE; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineWidth = 14; g.strokeStyle = light(s.color) ? 'rgba(20, 23, 26, .55)' : 'rgba(255, 255, 255, .7)';
+    g.strokeText(s.text, 0, 6); g.fillText(s.text, 0, 6);
+  } else if (s.type === 'box' && P.length > 1) {
     g.strokeRect(Math.min(X(P[0]), X(P[1])), Math.min(Y(P[0]), Y(P[1])), Math.abs(X(P[1]) - X(P[0])), Math.abs(Y(P[1]) - Y(P[0])));
   } else if (s.type === 'arrow' && P.length > 1) {
     const [a, b] = [P[0], P[1]], an = Math.atan2(Y(b) - Y(a), X(b) - X(a)), h = Math.max(2.4, s.size * 3.4) * k;

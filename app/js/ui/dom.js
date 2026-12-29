@@ -74,12 +74,12 @@ export function evaluate(s) {
   return i === src.length ? v : NaN;
 }
 
-export function slider({ label, get, set, min, max, step = 1, format = (v) => v }) {
+export function slider({ label, get, set, min, max, step = 1, format = (v) => v, bare }) {
   const input = h('input', { type: 'range', min, max, step, 'aria-label': label });
   const out = h('output', {});
-  const show = () => { input.value = get(); out.textContent = format(get()); input.style.setProperty('--p', `${(get() - min) / (max - min) * 100}%`); };
+  const show = () => { input.value = get(); out.textContent = format(get()); input.style.setProperty('--p', `${Math.min(1, Math.max(0, (get() - min) / (max - min))) * 100}%`); };
   input.addEventListener('input', () => { set(Number(input.value), true); show(); });
-  const el = h('label.slide', {}, h('span.row', {}, h('span', {}, label), out), input);
+  const el = h('label.slide', {}, !bare && h('span.row', {}, h('span', {}, label), out), input);
   el.sync = show; show();
   return el;
 }

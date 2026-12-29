@@ -32,6 +32,8 @@ Free, in your browser, with no account.
 
 **Check it before the match.** RoboRoute warns you about walls, goals, the autonomous line, an illegal start and the time limit. For Override it also counts points and tracks the three autonomous win point tasks.
 
+**Draw on the field.** Add arrows, boxes, labels and freehand notes. Drag them into place, or type the exact position, size and color.
+
 **Plan with your partner.** Play two routes on the same field and see if the robots touch.
 
 **Compare it with the real run.** Load an odometry log from your robot. The app draws it over the plan and shows where the robot left the path, by how much, and at what second.
