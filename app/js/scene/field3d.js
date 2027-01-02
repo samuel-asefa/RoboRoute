@@ -6,6 +6,8 @@ import { toWorld } from './stage.js';
 import { plastic, faceted, metal, clear, mesh, boxGeo, cyl, tint, painted, bar, canvas } from './materials.js';
 
 const SIZE = HALF * 2, UP = new T.Vector3(0, 1, 0);
+// Spins an eight-sided goal tube about its own length, so a flat side faces up. With the 'ZYX' order the spin comes before the tube is laid down.
+const FLAT = 22.5 * DEG;
 
 // ------------------------------------------------------------------ floor
 export function floorCanvas(field, image, px = 2816) {
@@ -142,11 +144,11 @@ const BUILD = {
   },
   longGoal() {
     const g = new T.Group(), o = COLORS.orange, y = 14.6, L = 40;
-    const tube = mesh(new T.CylinderGeometry(2.05, 2.05, L, 8, 1, true), clear('#f4fbff', 0.2), 0, y, 0); tube.rotation.set(0, 22.5 * DEG, Math.PI / 2); tube.renderOrder = 5; g.add(tube);
+    const tube = mesh(new T.CylinderGeometry(2.05, 2.05, L, 8, 1, true), clear('#f4fbff', 0.2), 0, y, 0); tube.rotation.set(0, FLAT, Math.PI / 2, 'ZYX'); tube.renderOrder = 5; g.add(tube);
     g.add(mesh(boxGeo(L, 0.35, 2.6), plastic(o), 0, y - 1.95, 0));
     for (const s of [-1, 1]) {
       const f = mesh(new T.CylinderGeometry(3.3, 2.1, 4.2, 8, 1, true), new T.MeshStandardMaterial({ color: o, roughness: 0.45, side: T.DoubleSide, flatShading: true }), s * 21.6, y, 0);
-      f.rotation.z = -s * Math.PI / 2; g.add(f);
+      f.rotation.set(0, FLAT, -s * Math.PI / 2, 'ZYX'); g.add(f);
       for (const z of [-1.6, 1.6]) g.add(bar(new T.Vector3(s * 6.2, 0, z * 1.4), new T.Vector3(s * 6.2, y - 2, z * 0.7), 0.42, plastic('#dcdfe2')));
       g.add(mesh(boxGeo(0.9, 4.6, 5), plastic('#e8eaec'), s * 6.2, y, 0));
     }
@@ -156,10 +158,10 @@ const BUILD = {
     const g = new T.Group(), o = COLORS.orange;
     for (const [rot, y] of [[45, 12.4], [-45, 4.6]]) {
       const q = new T.Group();
-      const tube = mesh(new T.CylinderGeometry(2.05, 2.05, 20, 8, 1, true), clear('#f4fbff', 0.2)); tube.rotation.set(0, 22.5 * DEG, Math.PI / 2); tube.renderOrder = 5; q.add(tube);
+      const tube = mesh(new T.CylinderGeometry(2.05, 2.05, 20, 8, 1, true), clear('#f4fbff', 0.2)); tube.rotation.set(0, FLAT, Math.PI / 2, 'ZYX'); tube.renderOrder = 5; q.add(tube);
       q.add(mesh(boxGeo(20, 0.35, 2.6), plastic('#2a2d31'), 0, -1.95, 0));
       for (const s of [-1, 1]) q.add(mesh(new T.TorusGeometry(2.4, 0.32, 6, 8), plastic(o), s * 10, 0, 0));
-      q.children.slice(-2).forEach((m) => { m.rotation.y = Math.PI / 2; });
+      q.children.slice(-2).forEach((m) => { m.rotation.set(0, Math.PI / 2, FLAT); });
       q.position.y = y; q.rotation.y = rot * DEG; g.add(q);
     }
     for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; g.add(mesh(boxGeo(1.1, 15.4, 1.1, 0.12), plastic(o), Math.sin(a) * 4.4, 7.7, Math.cos(a) * 4.4)); }

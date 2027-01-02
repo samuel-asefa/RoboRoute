@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.1.1 (2027-01-01)
+
+### Fixed
+
+- On the Push Back field, the clear goal tubes line up with the rest of the goal. They were turned 22.5 degrees to the side. Collision checks were not affected.
+
 ## 4.1.0 (2026-12-29)
 
 ### New
